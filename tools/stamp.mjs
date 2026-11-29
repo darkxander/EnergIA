@@ -31,7 +31,7 @@ export function stamped(html, version) {
   const modules = assetFiles().filter((path) => path.endsWith(".js") && path !== "src/app.js");
   const imports = modules.map((path) => `      "./${path}": "./${path}?v=${version}"`).join(",\n");
   const replaceOnce = (text, pattern, replacement) => {
-    if (!pattern.test(text)) throw new Error(`index.html : repère introuvable (${pattern})`);
+    if (!pattern.test(text)) throw new Error(`index.html: marker not found (${pattern})`);
     return text.replace(pattern, replacement);
   };
   html = replaceOnce(html, /href="styles\.css(\?v=[0-9a-f]*)?"/, `href="styles.css?v=${version}"`);
@@ -45,5 +45,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const before = read("index.html");
   const after = stamped(before, version);
   if (after !== before) writeFileSync(new URL("index.html", root), after);
-  console.log(`${after === before ? "déjà à jour" : "index.html mis à jour"} : version ${version}`);
+  console.log(`${after === before ? "already up to date" : "index.html updated"}: version ${version}`);
 }

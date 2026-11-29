@@ -20,24 +20,27 @@ SETTINGS = os.path.join(PATHS["config"], "settings.json")
 
 LANGS = ("fr", "en")
 
-_LEGER = re.compile(r"(^|[-_ ])mini|nano|haiku|flash|instant|lite|luna")  # "gemini" is not "mini"
-_GRAND = re.compile(r"opus|fable|mythos|astra")
-_RAISONNEMENT = re.compile(r"^o\d|thinking|reason|research|(^|-)pro($|-)")
+_LIGHT = re.compile(r"(^|[-_ ])mini|nano|haiku|flash|instant|lite|luna")  # "gemini" is not "mini"
+_LARGE = re.compile(r"opus|fable|mythos|astra")
+_REASONING = re.compile(r"^o\d|thinking|reason|research|(^|-)pro($|-)")
 
 
 def classify(model):
     m = str(model or "").lower()
-    if _LEGER.search(m):
-        return "leger"
-    if _GRAND.search(m):
-        return "grand"
-    if _RAISONNEMENT.search(m):
-        return "raisonnement"
+    if _LIGHT.search(m):
+        return "light"
+    if _LARGE.search(m):
+        return "large"
+    if _REASONING.search(m):
+        return "reasoning"
     return "standard"
 
 
 def _number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value < 1e9
+
+
+OLD_TIER_NAMES = {"leger": "light", "grand": "large", "raisonnement": "reasoning"}
 
 
 def merge(defaults, saved):
@@ -46,6 +49,13 @@ def merge(defaults, saved):
     out = copy.deepcopy(defaults)
     if not isinstance(saved, dict):
         return out
+    tiers = saved.get("tiers")
+    if isinstance(tiers, dict):  # the categories had French names before: carried over
+        tiers = dict(tiers)
+        for old, name in OLD_TIER_NAMES.items():
+            if old in tiers and name not in tiers:
+                tiers[name] = tiers[old]
+        saved = dict(saved, tiers=tiers)
     for key, value in out.items():
         new = saved.get(key)
         if key in ("tiers", "subs"):

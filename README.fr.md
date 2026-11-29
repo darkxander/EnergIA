@@ -398,10 +398,9 @@ Puis, sans ordre arrêté :
   par défaut reste sans source : le poids des tokens relus du cache, qui compte surtout
   pour Claude Code.
 - **Windows** : une installation en une commande, comme sous macOS et Linux.
-- **Anglais** : restent en français quelques noms internes du code.
 
 Déjà fait, pour mémoire : le mode « serveur seul », l'anglais (page, plugin, README,
-commentaires, messages de commit), le choix du pays, les seuils d'alerte, les exports CSV et
+commentaires, messages de commit, noms internes du code), le choix du pays, les seuils d'alerte, les exports CSV et
 image, les imports qui se cumulent, Gemini et Copilot, l'installation en une commande, la
 version équipe, le rapport mensuel, la lecture des relevés d'usage des API et la mise à
 jour automatique des prix.

@@ -99,14 +99,14 @@ test("unknown format", () => {
 });
 
 test("model categories", () => {
-  assert.equal(classifyModel("gpt-4o-mini"), "leger");
+  assert.equal(classifyModel("gpt-4o-mini"), "light");
   assert.equal(classifyModel("gpt-4o"), "standard");
-  assert.equal(classifyModel("o3"), "raisonnement");
-  assert.equal(classifyModel("gpt-5-thinking"), "raisonnement");
-  assert.equal(classifyModel("gpt-5-pro"), "raisonnement");
+  assert.equal(classifyModel("o3"), "reasoning");
+  assert.equal(classifyModel("gpt-5-thinking"), "reasoning");
+  assert.equal(classifyModel("gpt-5-pro"), "reasoning");
   assert.equal(classifyModel("claude"), "standard");
-  assert.equal(classifyModel("gpt-6-luna"), "leger");
-  assert.equal(classifyModel("gpt-6-2-astra"), "grand");
+  assert.equal(classifyModel("gpt-6-luna"), "light");
+  assert.equal(classifyModel("gpt-6-2-astra"), "large");
   assert.equal(classifyModel("gpt-6-2-sol"), "standard");
 });
 
@@ -368,7 +368,7 @@ test("Gemini export: the three forms described, and nothing else from `My Activi
   assert.deepEqual([second.day, second.requests, second.inTok, second.outTok], ["2026-05-02", 1, 10, 50]);
   assert.equal(parseFileText(JSON.stringify([events[3]])), null);
   assert.equal(classifyModel("gemini"), "standard"); // "gemini" contains "mini" without being a light model
-  assert.equal(classifyModel("o3-mini"), "leger");
+  assert.equal(classifyModel("o3-mini"), "light");
 });
 
 test("install.sh: valid syntax, and no variable stuck to an accented character", () => {
@@ -472,7 +472,7 @@ test("method document: both languages, the same structure, and the default value
   assert.deepEqual(links(en), links(fr)); // the same sources on both sides
   // The values quoted are the ones the code uses: update the document when a default changes.
   const s = DEFAULT_SETTINGS;
-  assert.deepEqual([s.tiers.leger.whOut, s.tiers.standard.whOut, s.tiers.grand.whOut, s.tiers.raisonnement.whOut], [0.2, 0.6, 1.2, 2.5]);
+  assert.deepEqual([s.tiers.light.whOut, s.tiers.standard.whOut, s.tiers.large.whOut, s.tiers.reasoning.whOut], [0.2, 0.6, 1.2, 2.5]);
   assert.deepEqual([s.inputRatio, s.cacheReadRatio, s.lowFactor, s.highFactor, s.gCO2PerKWh, s.waterLPerKWh], [0.1, 0.02, 0.5, 2, 458.3, 4.5]);
   for (const text of ["0.2 / 0.6 / 1.2 / 2.5 Wh", "458.3 g CO₂e/kWh", "4.5 L/kWh", "× 0.5 to × 2", "3.5 characters per token"]) assert.ok(en.includes(text), text);
 });

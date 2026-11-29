@@ -75,6 +75,8 @@ function loadJSON(key, fallback) {
   }
 }
 
+const OLD_TIER_NAMES = { leger: "light", grand: "large", raisonnement: "reasoning" };
+
 function mergeSettings(saved) {
   const s = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
   if (!saved) return s;
@@ -84,6 +86,10 @@ function mergeSettings(saved) {
   if (saved.gCO2PerKWh === 400) delete saved.gCO2PerKWh;
   // 1 L/kWh was the default before water also counted electricity generation (4.5 L/kWh).
   if (saved.waterLPerKWh === 1) delete saved.waterLPerKWh;
+  // The categories had French names before: settings saved under them are carried over.
+  for (const [old, name] of Object.entries(OLD_TIER_NAMES)) {
+    if (saved.tiers?.[old] && !saved.tiers[name]) saved.tiers[name] = saved.tiers[old];
+  }
   for (const key of Object.keys(s)) {
     if (key === "tiers") {
       for (const tier of Object.keys(s.tiers)) Object.assign(s.tiers[tier], saved.tiers?.[tier]);
@@ -760,10 +766,10 @@ function render() {
 
 const SETTING_GROUPS = [
   [t("settings.energy"), [
-    [t("settings.light"), "tiers.leger.whOut"],
+    [t("settings.light"), "tiers.light.whOut"],
     [t("settings.standard"), "tiers.standard.whOut"],
-    [t("settings.large"), "tiers.grand.whOut"],
-    [t("settings.reasoning"), "tiers.raisonnement.whOut"],
+    [t("settings.large"), "tiers.large.whOut"],
+    [t("settings.reasoning"), "tiers.reasoning.whOut"],
     [t("settings.inputRatio"), "inputRatio"],
     [t("settings.cacheRatio"), "cacheReadRatio"],
   ]],
@@ -775,14 +781,14 @@ const SETTING_GROUPS = [
     [t("settings.rate"), "eurPerUsd"],
   ]],
   [t("settings.unpriced"), [
-    [t("settings.lightIn"), "tiers.leger.eurIn"],
-    [t("settings.lightOut"), "tiers.leger.eurOut"],
+    [t("settings.lightIn"), "tiers.light.eurIn"],
+    [t("settings.lightOut"), "tiers.light.eurOut"],
     [t("settings.standardIn"), "tiers.standard.eurIn"],
     [t("settings.standardOut"), "tiers.standard.eurOut"],
-    [t("settings.largeIn"), "tiers.grand.eurIn"],
-    [t("settings.largeOut"), "tiers.grand.eurOut"],
-    [t("settings.reasoningIn"), "tiers.raisonnement.eurIn"],
-    [t("settings.reasoningOut"), "tiers.raisonnement.eurOut"],
+    [t("settings.largeIn"), "tiers.large.eurIn"],
+    [t("settings.largeOut"), "tiers.large.eurOut"],
+    [t("settings.reasoningIn"), "tiers.reasoning.eurIn"],
+    [t("settings.reasoningOut"), "tiers.reasoning.eurOut"],
   ]],
   [t("settings.budget"), [
     [t("settings.dailyBudget"), "dailyBudgetWh"],
@@ -1019,10 +1025,10 @@ function monthlyReport(month) {
   const country = CARBON.countries.find((item) => item.g === s.gCO2PerKWh);
   const number = (value) => value.toLocaleString(LOCALE, { maximumFractionDigits: 4 });
   const assumptions = [
-    [`${t("settings.energy")} – ${t("settings.light")}`, number(s.tiers.leger.whOut)],
+    [`${t("settings.energy")} – ${t("settings.light")}`, number(s.tiers.light.whOut)],
     [`${t("settings.energy")} – ${t("settings.standard")}`, number(s.tiers.standard.whOut)],
-    [`${t("settings.energy")} – ${t("settings.large")}`, number(s.tiers.grand.whOut)],
-    [`${t("settings.energy")} – ${t("settings.reasoning")}`, number(s.tiers.raisonnement.whOut)],
+    [`${t("settings.energy")} – ${t("settings.large")}`, number(s.tiers.large.whOut)],
+    [`${t("settings.energy")} – ${t("settings.reasoning")}`, number(s.tiers.reasoning.whOut)],
     [t("settings.inputRatio"), number(s.inputRatio)],
     [t("settings.cacheRatio"), number(s.cacheReadRatio)],
     [t("settings.low"), number(s.lowFactor)],

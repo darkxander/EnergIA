@@ -9,7 +9,7 @@
 // cacheReadRatio: weight of a token re-read from the cache, as a fraction of a token read.
 // eurPerUsd: euros per 1 dollar. ECB reference rate of 24/11/2026
 //   (€1 = $1.0963), https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
-// "raisonnement" covers the models whose hidden thinking does not appear in the exports.
+// "reasoning" covers the models whose hidden thinking does not appear in the exports.
 
 // The JSON files are read next to this module. An `import … with { type: "json" }`
 // would be shorter, but browsers from before 2024-2025 do not understand it and
@@ -50,9 +50,9 @@ export const CARBON = CARBON_DATA;
 // Same rule as menubar/estimate.py: keep the two in agreement.
 export function classifyModel(model) {
   const m = String(model || "").toLowerCase();
-  if (/(^|[-_ ])mini|nano|haiku|flash|instant|lite|luna/.test(m)) return "leger"; // "gemini" is not "mini"
-  if (/opus|fable|mythos|astra/.test(m)) return "grand";
-  if (/^o\d|thinking|reason|research|(^|-)pro($|-)/.test(m)) return "raisonnement";
+  if (/(^|[-_ ])mini|nano|haiku|flash|instant|lite|luna/.test(m)) return "light"; // "gemini" is not "mini"
+  if (/opus|fable|mythos|astra/.test(m)) return "large";
+  if (/^o\d|thinking|reason|research|(^|-)pro($|-)/.test(m)) return "reasoning";
   return "standard";
 }
 

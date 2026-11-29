@@ -41,23 +41,23 @@ def _name(value):
 def clean(data):
     """The price file reduced to what we know how to use, or ValueError."""
     if not isinstance(data, dict) or not isinstance(data.get("models"), dict):
-        raise ValueError("fichier de prix illisible")
+        raise ValueError("unreadable price file")
     if not isinstance(data.get("checked"), str) or not _DAY.match(data["checked"]):
-        raise ValueError("date du relevé absente")
+        raise ValueError("no date of check")
     if not _number(data.get("webSearchUsdPer1000"), MAX_PRICE):
-        raise ValueError("prix de la recherche web invraisemblable")
+        raise ValueError("implausible web search price")
     models = {}
     for name, price in data["models"].items():
         if not _name(name) or not isinstance(price, dict) or not set(price) <= set(FIELDS):
-            raise ValueError(f"modèle illisible : {str(name)[:80]}")
+            raise ValueError(f"unreadable model: {str(name)[:80]}")
         if "in" not in price or "out" not in price or not all(_number(v, MAX_PRICE) for v in price.values()):
-            raise ValueError(f"prix invraisemblable : {name}")
+            raise ValueError(f"implausible price: {name}")
         models[name] = dict(price)
     if not 10 <= len(models) <= 2000:
-        raise ValueError("nombre de modèles invraisemblable")
+        raise ValueError("implausible number of models")
     aliases = data.get("aliases", {})
     if not isinstance(aliases, dict) or not all(_name(k) and _name(v) for k, v in aliases.items()):
-        raise ValueError("alias illisibles")
+        raise ValueError("unreadable aliases")
     out = {"checked": data["checked"], "webSearchUsdPer1000": data["webSearchUsdPer1000"],
            "models": models, "aliases": dict(aliases)}
     for key in TEXTS:

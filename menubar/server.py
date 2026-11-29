@@ -194,7 +194,7 @@ class Dashboard:
                 continue
             self.revealer(path)
             return path
-        raise OSError("trop de fichiers du même nom")
+        raise OSError("too many files with the same name")
 
     def payload(self):
         with self._lock:

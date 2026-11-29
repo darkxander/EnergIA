@@ -158,10 +158,10 @@ class EstimateTest(unittest.TestCase):
         day_cost = estimate.eur(row, settings)
         self.assertEqual((over(dailyBudgetEur=day_cost * 0.9), over(dailyBudgetEur=day_cost * 1.1)), (True, False))
         self.assertEqual((over(monthlyBudgetEur=day_cost * 1.9), over(monthlyBudgetEur=day_cost * 2.1)), (True, False))
-        for model, tier in [("gpt-4o-mini", "leger"), ("claude-haiku-5-5", "leger"), ("claude-fable-5-2", "grand"),
-                            ("claude-opus-5-5", "grand"), ("o3", "raisonnement"), ("gpt-5-pro", "raisonnement"),
+        for model, tier in [("gpt-4o-mini", "light"), ("claude-haiku-5-5", "light"), ("claude-fable-5-2", "large"),
+                            ("claude-opus-5-5", "large"), ("o3", "reasoning"), ("gpt-5-pro", "reasoning"),
                             ("claude-sonnet-5-5", "standard"), ("claude", "standard"),
-                            ("gemini", "standard"), ("copilot", "standard"), ("o3-mini", "leger")]:
+                            ("gemini", "standard"), ("copilot", "standard"), ("o3-mini", "light")]:
             self.assertEqual(estimate.classify(model), tier, model)
 
     def test_format(self):
@@ -269,6 +269,24 @@ def price_file(checked="2026-12-01", sonnet_out=11):
     models["claude-sonnet-5-5"] = {"in": 2, "write5m": 2.5, "write1h": 4, "read": 0.1, "out": sonnet_out}
     return {"source": "https://example.org/prices", "checked": checked, "webSearchUsdPer1000": 10,
             "models": models, "aliases": {"sonnet": "claude-sonnet-5-5"}, "extra": {"ignored": True}}
+
+
+class OldNamesTest(unittest.TestCase):
+    def test_settings_saved_under_the_french_tier_names_are_carried_over(self):
+        with open(estimate.DEFAULTS, encoding="utf-8") as f:
+            defaults = json.load(f)
+        self.assertEqual(sorted(defaults["tiers"]), ["large", "light", "reasoning", "standard"])
+        old = {"tiers": {"leger": {"whOut": 0.3}, "grand": {"whOut": 1.5, "eurIn": 6},
+                         "raisonnement": {"whOut": 3}, "standard": {"whOut": 0.7}}}
+        merged = estimate.merge(defaults, old)
+        self.assertEqual([merged["tiers"][name]["whOut"] for name in ("light", "standard", "large", "reasoning")],
+                         [0.3, 0.7, 1.5, 3])
+        self.assertEqual(merged["tiers"]["large"]["eurIn"], 6)
+        self.assertEqual(sorted(merged["tiers"]), ["large", "light", "reasoning", "standard"])  # old names are gone
+        self.assertEqual(old["tiers"].get("light"), None)  # the input is not modified
+        # When both are present, the new name wins.
+        both = estimate.merge(defaults, {"tiers": {"leger": {"whOut": 0.3}, "light": {"whOut": 0.4}}})
+        self.assertEqual(both["tiers"]["light"]["whOut"], 0.4)
 
 
 class PriceFeedTest(unittest.TestCase):

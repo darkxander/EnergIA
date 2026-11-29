@@ -378,10 +378,9 @@ Then, in no set order:
   has no source: the weight of tokens re-read from the cache, which matters most for Claude
   Code.
 - **Windows**: a one-command install, as on macOS and Linux.
-- **English**: a few internal names in the code are still in French.
 
 Already done, for the record: the server-only mode, English (page, plugin, README,
-comments, commit messages), the choice of country, alert thresholds, the CSV and image
+comments, commit messages, internal names), the choice of country, alert thresholds, the CSV and image
 exports, imports that add up, Gemini and Copilot, the one-command install, the team
 version, the monthly report, reading the APIs' usage reports and automatic price
 updates.

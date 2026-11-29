@@ -31,16 +31,16 @@ def parse(xml):
     """{"date", "eurPerUsd"} from the ECB file (dollars for 1 euro)."""
     date, usd = _DATE.search(xml), _USD.search(xml)
     if not date or not usd:
-        raise ValueError("taux introuvable dans la réponse de la BCE")
+        raise ValueError("rate not found in the ECB's answer")
     usd_per_eur = float(usd.group(1))
     if not 0.5 < usd_per_eur < 2:
-        raise ValueError(f"taux invraisemblable : {usd_per_eur}")
+        raise ValueError(f"implausible rate: {usd_per_eur}")
     return {"date": date.group(1), "eurPerUsd": round(1 / usd_per_eur, 4)}
 
 
 def download(url=URL):
     if not url.startswith("https://"):
-        raise ValueError("adresse non sécurisée")
+        raise ValueError("address is not https")
     if not os.path.exists(CURL):
         with urllib.request.urlopen(url, timeout=20) as response:
             return response.read(1_000_000).decode("utf-8")
