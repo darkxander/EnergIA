@@ -411,19 +411,22 @@ script gardé en mémoire. Les tests échouent si le numéro n'est plus à jour.
 
 ## Feuille de route
 
-Ce sont des intentions, sans date ni engagement. L'essentiel de ce qui était prévu existe ;
-ce qui reste est surtout de la vérification sur le terrain.
+Ce sont des intentions, sans date ni engagement. Ce qui était prévu est écrit ; ce qui
+reste, c'est surtout de le vérifier en conditions réelles et de le faire connaître.
 
 1. **Vérifier ce qui n'a pas pu l'être.** Plusieurs parties ont été écrites sans pouvoir
    être essayées en conditions réelles. Si vous êtes dans l'un de ces cas, un retour dans
    une [issue](https://github.com/darkxander/EnergIA/issues) aide vraiment :
-   - sous Windows : l'installation en une commande, le mode « serveur seul », son icône
-     dans la zone de notification et l'emplacement des sessions Cowork ;
-   - de vrais exports Gemini, Mistral, Copilot et Claude (seul l'export ChatGPT a été lu en
-     vrai) ;
-   - de vrais relevés d'usage d'Anthropic et d'OpenAI : réponses des API et fichiers `.csv`
-     des consoles ;
-   - la version équipe avec de vraies personnes, et l'impression du rapport en PDF ;
+   - **Windows** : rien n'y a été essayé. L'installation en une commande, le mode
+     « serveur seul », son icône dans la zone de notification et l'emplacement des
+     sessions Cowork ;
+   - **de vrais exports** Gemini, Mistral, Copilot et Claude : seul l'export ChatGPT a été
+     lu en vrai ;
+   - **de vrais relevés d'usage** d'Anthropic et d'OpenAI : réponses des API et fichiers
+     `.csv` des consoles. Le fichier d'activité actuel d'OpenAI est le plus incertain ;
+   - **la version équipe** avec de vraies personnes, et l'impression du rapport en PDF ;
+   - **la mise à jour des prix** : la tâche hebdomadaire tourne, mais aucun prix n'a encore
+     changé depuis sa mise en place ; sa publication automatique n'a donc jamais servi ;
    - l'installation en une commande sur un Mac où SwiftBar n'a jamais été lancé ;
    - un navigateur ancien.
 2. **Faire connaître EnergIA.** Le but est de sensibiliser à ce que représente l'usage de
@@ -433,16 +436,20 @@ ce qui reste est surtout de la vérification sur le terrain.
 
 Puis, sans ordre arrêté :
 
+- **Méthode** : elle est [documentée avec ses sources](METHOD.fr.md). Une valeur par défaut
+  reste sans source : le poids des tokens relus du cache, qui compte surtout pour Claude
+  Code.
+- **Équipes** : aujourd'hui, chaque personne envoie son fichier à la main. Une collecte
+  qui ne demande rien à personne serait plus utile, mais elle suppose un serveur, donc une
+  autre façon de garantir la confidentialité : à ne faire que si des équipes s'en servent.
 - **Autres sources** : d'autres outils de code, selon ce que permettent leurs exports.
-- **Méthode** : elle est maintenant [documentée avec ses sources](METHOD.fr.md). Une valeur
-  par défaut reste sans source : le poids des tokens relus du cache, qui compte surtout
-  pour Claude Code.
 
 Déjà fait, pour mémoire : le mode « serveur seul », l'anglais (page, plugin, README,
-commentaires, messages de commit, noms internes du code), le choix du pays, les seuils d'alerte, les exports CSV et
-image, les imports qui se cumulent, Gemini et Copilot, l'installation en une commande, la
-version équipe, le rapport mensuel, la lecture des relevés d'usage (API et fichiers des consoles), Mistral, la mise à
-jour automatique des prix, et l'installation en une commande sous Windows (à vérifier).
+commentaires, messages de commit, noms internes du code), le choix du pays, les seuils
+d'alerte, les exports CSV et image, les imports qui se cumulent, Gemini, Mistral et Copilot,
+l'installation en une commande (macOS, Linux, Windows), la version équipe, le rapport
+mensuel, la lecture des relevés d'usage (API et fichiers des consoles) et la mise à jour
+automatique des prix.
 
 ## Soutenir le projet
 

@@ -391,19 +391,21 @@ page with an old script kept in their cache. The tests fail if the number is out
 
 ## Roadmap
 
-These are intentions, with no dates and no commitment. Most of what was planned exists;
-what remains is mostly checking in real conditions.
+These are intentions, with no dates and no commitment. What was planned is written; what
+remains is mostly checking it in real conditions and making it known.
 
 1. **Checking what could not be checked.** Several parts were written without being able
    to try them in real conditions. If you are in one of these cases, feedback in an
    [issue](https://github.com/darkxander/EnergIA/issues) really helps:
-   - on Windows: the one-command install, the server-only mode, its notification-area
-     icon and the location of Cowork sessions;
-   - real Gemini, Mistral, Copilot and Claude exports (only the ChatGPT export has been
-     read for real);
-   - real Anthropic and OpenAI usage reports: the APIs' answers and the consoles' `.csv`
-     files;
-   - the team version with real people, and printing the report as a PDF;
+   - **Windows**: nothing has been tried there. The one-command install, the server-only
+     mode, its notification-area icon and the location of Cowork sessions;
+   - **real exports** from Gemini, Mistral, Copilot and Claude: only the ChatGPT export
+     has been read for real;
+   - **real usage reports** from Anthropic and OpenAI: the APIs' answers and the consoles'
+     `.csv` files. OpenAI's current activity file is the least certain;
+   - **the team version** with real people, and printing the report as a PDF;
+   - **price updates**: the weekly task runs, but no price has changed since it was set
+     up, so its automatic publication has never been used;
    - the one-command install on a Mac where SwiftBar has never been launched;
    - an old browser.
 2. **Making EnergIA known.** The aim is to raise awareness of what AI usage amounts to;
@@ -412,16 +414,19 @@ what remains is mostly checking in real conditions.
 
 Then, in no set order:
 
-- **Other sources**: other coding tools, depending on what their exports allow.
-- **Method**: it is now [documented with its sources](METHOD.md). One default value still
-  has no source: the weight of tokens re-read from the cache, which matters most for Claude
+- **Method**: it is [documented with its sources](METHOD.md). One default value still has
+  no source: the weight of tokens re-read from the cache, which matters most for Claude
   Code.
+- **Teams**: today, each person sends their file by hand. A collection that asks nothing
+  of anyone would be more useful, but it needs a server, hence another way of guaranteeing
+  privacy: only worth doing if teams actually use the app.
+- **Other sources**: other coding tools, depending on what their exports allow.
 
 Already done, for the record: the server-only mode, English (page, plugin, README,
-comments, commit messages, internal names), the choice of country, alert thresholds, the CSV and image
-exports, imports that add up, Gemini and Copilot, the one-command install, the team
-version, the monthly report, reading usage reports (APIs and console files), Mistral, automatic price
-updates, and the one-command install on Windows (to be checked).
+comments, commit messages, internal names), the choice of country, alert thresholds, the
+CSV and image exports, imports that add up, Gemini, Mistral and Copilot, the one-command
+install (macOS, Linux, Windows), the team version, the monthly report, reading usage
+reports (APIs and console files) and automatic price updates.
 
 ## Supporting the project
 
