@@ -37,7 +37,7 @@ réseaux et votre appareil.
 enregistrés par le fournisseur : tokens lus, écrits dans le cache, relus du cache et
 générés. Ils sont mesurés, pas estimés.
 
-**Exports de conversations (ChatGPT, Claude, Gemini, Copilot).** Les exports ne donnent pas
+**Exports de conversations (ChatGPT, Claude, Gemini, Mistral, Copilot).** Les exports ne donnent pas
 les tokens. EnergIA les estime à partir de la longueur du texte, à raison de 4 caractères
 par token (3,5 pour un export Claude), et compte le contexte relu à chaque réponse.
 

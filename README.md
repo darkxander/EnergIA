@@ -4,10 +4,10 @@
 
 What your AI usage amounts to, in energy, CO₂, water and euros.
 
-EnergIA estimates the footprint of your conversations with ChatGPT, Claude, Gemini, Copilot,
+EnergIA estimates the footprint of your conversations with ChatGPT, Claude, Gemini, Mistral, Copilot,
 Claude Code and Claude Cowork. It comes in two forms that share the same page:
 
-- a **web page** where you import your ChatGPT, Claude, Gemini or Copilot export, which you can
+- a **web page** where you import your ChatGPT, Claude, Gemini, Mistral or Copilot export, which you can
   [try online](https://darkxander.github.io/EnergIA/) without installing anything;
 - a **macOS menu bar item** ([SwiftBar](https://github.com/swiftbar/SwiftBar) plugin) that
   shows today's estimated energy for Claude Code and opens the dashboard on click.
@@ -73,6 +73,9 @@ To get an export:
 - **Gemini**: on [takeout.google.com](https://takeout.google.com), tick only "My Activity",
   then in its options keep only Gemini Apps and choose the JSON format. By default Google
   provides HTML, which is not read.
+- **Mistral** (Le Chat, now Vibe): on
+  [admin.mistral.ai/account/export](https://admin.mistral.ai/account/export), "Export"
+  button ([Mistral's help](https://help.mistral.ai/en/articles/347623-how-do-i-export-my-data-from-vibe)). You get a `.zip` archive.
 - **Copilot**: on [account.microsoft.com/privacy](https://account.microsoft.com/privacy),
   under Copilot, "Export all activity history". You get `.csv` files.
 
@@ -114,6 +117,11 @@ are real tokens for the whole organisation, per day and per model, far more reli
 an estimate from the text. An admin key is needed; it stays with you, the page only reads
 the resulting file.
 
+The simplest way is the "Export" button of the console's usage page: the `.csv` file you
+get is imported as it is. Take the tokens export (Anthropic) or the activity export
+(OpenAI), grouped by model; the cost export holds no token count, which the page
+recognises and says. Without a console, the usage APIs give the same thing as JSON:
+
 ```sh
 curl "https://api.anthropic.com/v1/organizations/usage_report/messages?starting_at=2026-11-01T00:00:00Z&ending_at=2026-12-01T00:00:00Z&bucket_width=1d&group_by[]=model&limit=31" \
   -H "anthropic-version: 2026-10-21" -H "x-api-key: $ANTHROPIC_ADMIN_KEY" > anthropic-usage.json
@@ -138,7 +146,11 @@ Good to know:
 - If an answer says `has_more`, the following pages have to be requested; a file may hold
   one answer or a list of answers.
 - Anthropic's report does not count requests: the column stays at 0.
-- The consoles' CSV exports are not read: their columns are not documented.
+- **The consoles' `.csv` files are read without having been checked on real files.**
+  Neither provider documents their columns. Anthropic's come from a real file published by
+  a user and from programs that read these exports. For OpenAI, the old format (before
+  2026) comes from a real file; of the current one, only column names are known, not a
+  whole header. Columns are found by name, not by position.
 - Beware of double counting: Claude Code usage paid with an API key appears both in the
   report and in the measurements made on the computer.
 
@@ -339,15 +351,17 @@ The detail, assumption by assumption, with the sources and what remains fragile,
   may omit replies, and the Copilot export does not identify conversations: they are
   rebuilt from their title. If you import one of these exports, feedback in an
   [issue](https://github.com/darkxander/EnergIA/issues) is welcome.
-- **Mistral is not supported.** I found neither a confirmed official export of Mistral's
-  assistant nor a reliable description of its file format.
+- **Mistral: reading not checked on a real export.** Mistral does offer an export, but
+  does not document its format: it is taken from two open-source programs that read these
+  archives (one file per conversation, a list of messages). The export does not say which
+  model answered; the "standard" category and an indicative price are applied.
 
 ## Code layout
 
 | Path | Role |
 |---|---|
 | `index.html`, `styles.css`, `src/app.js` | The page and its interface |
-| `src/parsers.js`, `src/zip.js` | Reading ChatGPT, Claude, Gemini and Copilot exports |
+| `src/parsers.js`, `src/zip.js` | Reading ChatGPT, Claude, Gemini, Mistral and Copilot exports, and usage reports |
 | `src/i18n.js` | Interface texts in French and English |
 | `src/csv.js` | Writing the CSV export |
 | `src/card.js` | Drawing the summary image |
@@ -385,9 +399,10 @@ what remains is mostly checking in real conditions.
    [issue](https://github.com/darkxander/EnergIA/issues) really helps:
    - on Windows: the one-command install, the server-only mode, its notification-area
      icon and the location of Cowork sessions;
-   - real Gemini, Copilot and Claude exports (only the ChatGPT export has been read for
-     real);
-   - real answers of the Anthropic and OpenAI usage APIs;
+   - real Gemini, Mistral, Copilot and Claude exports (only the ChatGPT export has been
+     read for real);
+   - real Anthropic and OpenAI usage reports: the APIs' answers and the consoles' `.csv`
+     files;
    - the team version with real people, and printing the report as a PDF;
    - the one-command install on a Mac where SwiftBar has never been launched;
    - an old browser.
@@ -397,8 +412,7 @@ what remains is mostly checking in real conditions.
 
 Then, in no set order:
 
-- **Other sources**: Mistral and other coding tools, depending on what their exports
-  allow, and the CSV exports of organisation consoles, whose format is not documented.
+- **Other sources**: other coding tools, depending on what their exports allow.
 - **Method**: it is now [documented with its sources](METHOD.md). One default value still
   has no source: the weight of tokens re-read from the cache, which matters most for Claude
   Code.
@@ -406,7 +420,7 @@ Then, in no set order:
 Already done, for the record: the server-only mode, English (page, plugin, README,
 comments, commit messages, internal names), the choice of country, alert thresholds, the CSV and image
 exports, imports that add up, Gemini and Copilot, the one-command install, the team
-version, the monthly report, reading the APIs' usage reports, automatic price
+version, the monthly report, reading usage reports (APIs and console files), Mistral, automatic price
 updates, and the one-command install on Windows (to be checked).
 
 ## Supporting the project

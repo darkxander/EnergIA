@@ -4,10 +4,10 @@
 
 Ce que représente votre usage de l'IA, en énergie, CO₂, eau et euros.
 
-EnergIA estime l'empreinte de vos conversations avec ChatGPT, Claude, Gemini, Copilot,
+EnergIA estime l'empreinte de vos conversations avec ChatGPT, Claude, Gemini, Mistral, Copilot,
 Claude Code et Claude Cowork. Elle existe sous deux formes, qui partagent la même page :
 
-- une **page web** où l'on importe son export ChatGPT, Claude, Gemini ou Copilot, à
+- une **page web** où l'on importe son export ChatGPT, Claude, Gemini, Mistral ou Copilot, à
   [essayer en ligne](https://darkxander.github.io/EnergIA/) sans rien installer ;
 - un **élément de barre de menus macOS** (plugin [SwiftBar](https://github.com/swiftbar/SwiftBar))
   qui affiche l'énergie estimée du jour pour Claude Code, et ouvre le tableau de bord au clic.
@@ -76,6 +76,9 @@ Pour obtenir un export :
 - **Gemini** : sur [takeout.google.com](https://takeout.google.com), ne cochez que « Mon
   activité », puis dans ses options ne gardez que les applis Gemini et choisissez le format
   JSON. Par défaut, Google fournit du HTML, qui n'est pas lu.
+- **Mistral** (Le Chat, devenu Vibe) : sur
+  [admin.mistral.ai/account/export](https://admin.mistral.ai/account/export), bouton
+  « Exporter » ([aide de Mistral](https://help.mistral.ai/en/articles/347623-how-do-i-export-my-data-from-vibe)). Vous obtenez une archive `.zip`.
 - **Copilot** : sur [account.microsoft.com/privacy](https://account.microsoft.com/privacy),
   rubrique Copilot, « Exporter tout l'historique d'activité ». Vous obtenez des fichiers
   `.csv`.
@@ -121,6 +124,11 @@ ce sont des tokens réels pour toute l'organisation, par jour et par modèle, bi
 fiables qu'une estimation d'après le texte. Il faut une clé d'administration ; elle reste
 chez vous, la page ne lit que le fichier obtenu.
 
+Le plus simple est le bouton « Exporter » de la page d'usage de la console : le fichier
+`.csv` obtenu s'importe tel quel. Prenez l'export des tokens (Anthropic) ou de l'activité
+(OpenAI), groupé par modèle ; l'export des coûts ne contient aucun nombre de tokens, la
+page le reconnaît et le dit. Sans console, les API d'usage donnent la même chose en JSON :
+
 ```sh
 curl "https://api.anthropic.com/v1/organizations/usage_report/messages?starting_at=2026-11-01T00:00:00Z&ending_at=2026-12-01T00:00:00Z&bucket_width=1d&group_by[]=model&limit=31" \
   -H "anthropic-version: 2026-10-21" -H "x-api-key: $ANTHROPIC_ADMIN_KEY" > anthropic-usage.json
@@ -145,7 +153,12 @@ Un jour importé une seconde fois remplace le précédent.
 - Si une réponse indique `has_more`, il faut demander les pages suivantes ; un fichier peut
   contenir une réponse ou une liste de réponses.
 - Le relevé d'Anthropic ne compte pas les requêtes : la colonne reste à 0.
-- Les exports CSV des consoles ne sont pas lus : leurs colonnes ne sont pas documentées.
+- **Les fichiers `.csv` des consoles sont lus sans avoir été vérifiés sur de vrais
+  fichiers.** Aucun des deux fournisseurs ne documente leurs colonnes. Celles d'Anthropic
+  viennent d'un vrai fichier publié par un utilisateur et de programmes qui lisent ces
+  exports. Pour OpenAI, l'ancien format (avant 2026) vient d'un vrai fichier ; du format
+  actuel, seuls des noms de colonnes sont connus, pas un en-tête complet. Les colonnes sont
+  cherchées par leur nom, pas par leur position.
 - Attention aux doubles comptes : un usage de Claude Code payé avec une clé d'API apparaît
   à la fois dans le relevé et dans les mesures faites sur le poste.
 
@@ -356,15 +369,17 @@ Le détail, hypothèse par hypothèse, avec les sources et ce qui reste fragile,
   les conversations : elles sont reconstituées d'après leur titre. Si vous importez l'un
   de ces exports, un retour dans une
   [issue](https://github.com/darkxander/EnergIA/issues) est bienvenu.
-- **Mistral n'est pas pris en charge.** Je n'ai trouvé ni export officiel confirmé de
-  l'assistant de Mistral, ni description fiable du format de ses fichiers.
+- **Mistral : lecture non vérifiée sur un vrai export.** Mistral propose bien un export,
+  mais n'en documente pas le format : il est repris de deux programmes libres qui lisent
+  ces archives (un fichier par conversation, une liste de messages). L'export ne dit pas
+  quel modèle a répondu ; la catégorie « standard » et un prix indicatif sont appliqués.
 
 ## Organisation du code
 
 | Chemin | Rôle |
 |---|---|
 | `index.html`, `styles.css`, `src/app.js` | La page et son interface |
-| `src/parsers.js`, `src/zip.js` | Lecture des exports ChatGPT, Claude, Gemini et Copilot |
+| `src/parsers.js`, `src/zip.js` | Lecture des exports ChatGPT, Claude, Gemini, Mistral et Copilot, et des relevés d'usage |
 | `src/i18n.js` | Textes de l'interface en français et en anglais |
 | `src/csv.js` | Écriture de l'export CSV |
 | `src/card.js` | Dessin de l'image de résumé |
@@ -404,8 +419,10 @@ ce qui reste est surtout de la vérification sur le terrain.
    une [issue](https://github.com/darkxander/EnergIA/issues) aide vraiment :
    - sous Windows : l'installation en une commande, le mode « serveur seul », son icône
      dans la zone de notification et l'emplacement des sessions Cowork ;
-   - de vrais exports Gemini, Copilot et Claude (seul l'export ChatGPT a été lu en vrai) ;
-   - de vraies réponses des API d'usage d'Anthropic et d'OpenAI ;
+   - de vrais exports Gemini, Mistral, Copilot et Claude (seul l'export ChatGPT a été lu en
+     vrai) ;
+   - de vrais relevés d'usage d'Anthropic et d'OpenAI : réponses des API et fichiers `.csv`
+     des consoles ;
    - la version équipe avec de vraies personnes, et l'impression du rapport en PDF ;
    - l'installation en une commande sur un Mac où SwiftBar n'a jamais été lancé ;
    - un navigateur ancien.
@@ -416,9 +433,7 @@ ce qui reste est surtout de la vérification sur le terrain.
 
 Puis, sans ordre arrêté :
 
-- **Autres sources** : Mistral et d'autres outils de code, selon ce que permettent leurs
-  exports, et les exports CSV des consoles d'organisation, dont le format n'est pas
-  documenté.
+- **Autres sources** : d'autres outils de code, selon ce que permettent leurs exports.
 - **Méthode** : elle est maintenant [documentée avec ses sources](METHOD.fr.md). Une valeur
   par défaut reste sans source : le poids des tokens relus du cache, qui compte surtout
   pour Claude Code.
@@ -426,7 +441,7 @@ Puis, sans ordre arrêté :
 Déjà fait, pour mémoire : le mode « serveur seul », l'anglais (page, plugin, README,
 commentaires, messages de commit, noms internes du code), le choix du pays, les seuils d'alerte, les exports CSV et
 image, les imports qui se cumulent, Gemini et Copilot, l'installation en une commande, la
-version équipe, le rapport mensuel, la lecture des relevés d'usage des API et la mise à
+version équipe, le rapport mensuel, la lecture des relevés d'usage (API et fichiers des consoles), Mistral, la mise à
 jour automatique des prix, et l'installation en une commande sous Windows (à vérifier).
 
 ## Soutenir le projet

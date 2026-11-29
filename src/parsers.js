@@ -447,6 +447,57 @@ export function parseCopilotCsv(text) {
   return all.result();
 }
 
+// ---------- Mistral ----------
+// The export of Mistral's assistant (Le Chat, renamed Vibe), from admin.mistral.ai/account/export:
+// a zip with one chat-<uuid>.json per conversation. Each file is an array of messages, in
+// no particular order: { chatId, role: "user" | "assistant", content, contentChunks:
+// [{ type: "text", text }, …] | null, createdAt }. No title, and no model name.
+// Mistral does not document this format: it is taken from two open-source programs that
+// read these exports. Not verified on a real export.
+
+const isMistralMessage = (m) => m && typeof m.chatId === "string" && typeof m.createdAt === "string"
+  && (m.role === "user" || m.role === "assistant");
+
+// The text chunks when there are any, otherwise the plain content: never both, the
+// content repeats the chunks.
+function mistralText(message) {
+  if (Array.isArray(message.contentChunks) && message.contentChunks.length) {
+    return message.contentChunks.map((chunk) => (chunk && typeof chunk.text === "string" ? chunk.text : "")).join("");
+  }
+  return typeof message.content === "string" ? message.content : "";
+}
+
+// `messages`: the messages of one or several conversations, mixed.
+function parseMistral(messages) {
+  const byChat = new Map();
+  for (const message of messages) {
+    if (!isMistralMessage(message)) continue;
+    const at = Date.parse(message.createdAt);
+    if (Number.isNaN(at)) continue;
+    if (!byChat.has(message.chatId)) byChat.set(message.chatId, []);
+    byChat.get(message.chatId).push({ at, human: message.role === "user", tokens: estimateTokens(mistralText(message)) });
+  }
+  const all = new Collector("mistral");
+  let index = 0;
+  for (const [chatId, chat] of byChat) {
+    chat.sort((a, b) => a.at - b.at);
+    const agg = new Aggregator("mistral");
+    let context = 0;
+    let pendingRequests = 0;
+    for (const item of chat) {
+      if (item.human) {
+        if (item.tokens > 0) pendingRequests += 1;
+      } else if (item.tokens > 0) {
+        agg.add(dayOf(new Date(item.at)), "mistral", pendingRequests, context, item.tokens);
+        pendingRequests = 0;
+      }
+      context += item.tokens;
+    }
+    all.add(agg, index++, chatId, chat[0].at, chat[chat.length - 1].at / 1000);
+  }
+  return all.result();
+}
+
 // ---------- Organisation usage reports ----------
 // The JSON answers of the providers' usage APIs, which an organisation's administrator
 // can download: real token counts for the whole organisation, per day and per model.
@@ -509,11 +560,106 @@ function parseUsageReport(pages, source) {
       }
     }
   }
+  return usageResult(source, days);
+}
+
+// `days`: day -> (model -> row). Each day is one item, so that importing it again replaces it.
+function usageResult(source, days) {
   const items = {};
   for (const [day, models] of days) {
     if (models.size) items[shortKey(`${source}:day:${day}`)] = { u: 0, rows: [...models.values()] };
   }
   return { source, conversations: Object.keys(items).length, rows: rowsOf(source, items), items, days: true };
+}
+
+// ---------- The consoles' CSV exports ----------
+// What an administrator downloads with the "Export" button of the usage page:
+//   - Anthropic, tokens (claude_api_tokens_….csv): usage_date_utc, model_version,
+//     usage_input_tokens_no_cache, usage_input_tokens_cache_write_5m, …_cache_write_1h
+//     (a single …_cache_write in older files), usage_input_tokens_cache_read,
+//     usage_output_tokens, web_search_count. The four input columns do not overlap.
+//   - OpenAI, activity (completions_usage_….csv): start_time_iso or start_time, model,
+//     input_tokens (cached and cache-write tokens included), input_cached_tokens,
+//     input_cache_write_tokens, input_uncached_tokens, output_tokens, num_model_requests.
+//   - OpenAI, activity before 2026: timestamp, model, n_context_tokens_total,
+//     n_cached_context_tokens_total, n_generated_tokens_total, num_requests. Cached tokens
+//     are taken as included in the context total, as everywhere else at OpenAI: an assumption.
+//   - The cost exports of both (cost_usd; amount_value and line_item) hold no token count:
+//     they are recognised, and nothing is counted from them.
+// Neither provider documents these columns. Anthropic's come from a real file pasted in
+// public and from programs that read these exports; of OpenAI's current file only the
+// column names are known, not a whole header. Columns are found by name, never by position.
+// Not verified on real exports.
+
+// "2026-07-03 02:00", "2026-07-03T00:00:00Z", "29/08/2025" (a spreadsheet's rewriting),
+// or seconds since 1970 -> "2026-07-03", or null.
+function csvDay(text) {
+  const value = String(text ?? "").trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (iso) return dayOf(new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))));
+  const local = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(value);
+  if (local) return dayOf(new Date(Date.UTC(Number(local[3]), Number(local[2]) - 1, Number(local[1]))));
+  if (/^\d{9,11}(\.\d+)?$/.test(value)) return dayOf(new Date(Number(value) * 1000));
+  return null;
+}
+
+// Returns null if the text is not one of these exports.
+export function parseUsageCsv(text) {
+  const [header, ...lines] = parseCsv(text);
+  if (!header) return null;
+  const names = header.map((name) => name.trim().toLowerCase());
+  const has = (name) => names.includes(name);
+  // Counts are sometimes written "7852.0".
+  const reader = (line) => (name) => {
+    const index = names.indexOf(name);
+    return index < 0 ? 0 : count(Math.round(Number(line[index])));
+  };
+  const cell = (line, name) => (names.includes(name) ? String(line[names.indexOf(name)] ?? "").trim() : "");
+
+  let source, dayColumn, modelColumn, usage;
+  if (has("usage_date_utc") && has("usage_output_tokens")) {
+    [source, dayColumn, modelColumn] = ["anthropicapi", "usage_date_utc", "model_version"];
+    usage = (n) => ({ inTok: n("usage_input_tokens_no_cache"),
+      cw5Tok: n("usage_input_tokens_cache_write_5m") + n("usage_input_tokens_cache_write"),
+      cw1Tok: n("usage_input_tokens_cache_write_1h"), cacheTok: n("usage_input_tokens_cache_read"),
+      outTok: n("usage_output_tokens"), searches: n("web_search_count"), requests: 0 });
+  } else if (has("output_tokens") && (has("num_model_requests") || has("input_uncached_tokens") || has("start_time_iso"))) {
+    [source, dayColumn, modelColumn] = ["openaiapi", has("start_time_iso") ? "start_time_iso" : "start_time", "model"];
+    usage = (n) => {
+      const [cached, written] = [n("input_cached_tokens"), n("input_cache_write_tokens")];
+      return { inTok: has("input_uncached_tokens") ? n("input_uncached_tokens") : Math.max(0, n("input_tokens") - cached - written),
+        cw5Tok: written, cw1Tok: 0, cacheTok: cached, outTok: n("output_tokens"), searches: 0, requests: n("num_model_requests") };
+    };
+  } else if (has("n_context_tokens_total") && has("n_generated_tokens_total")) {
+    [source, dayColumn, modelColumn] = ["openaiapi", "timestamp", "model"];
+    usage = (n) => {
+      const cached = Math.min(n("n_cached_context_tokens_total"), n("n_context_tokens_total"));
+      return { inTok: n("n_context_tokens_total") - cached, cw5Tok: 0, cw1Tok: 0, cacheTok: cached,
+        outTok: n("n_generated_tokens_total"), searches: 0, requests: n("num_requests") };
+    };
+  } else if ((has("usage_date_utc") && has("cost_usd")) || (has("amount_value") && has("line_item"))) {
+    return { costOnly: true };
+  } else return null;
+
+  const days = new Map();
+  for (const line of lines) {
+    const day = csvDay(cell(line, dayColumn));
+    if (!day) continue;
+    const counted = usage(reader(line));
+    if (!Object.values(counted).some((value) => value > 0)) continue; // filler rows
+    const named = cell(line, modelColumn);
+    const model = named && named !== "--" ? named : "inconnu"; // exported without "group by model"
+    if (!days.has(day)) days.set(day, new Map());
+    const models = days.get(day);
+    let row = models.get(model);
+    if (!row) {
+      row = { day, model, requests: 0, responses: 0, inTok: 0, outTok: 0, cw5Tok: 0, cw1Tok: 0, cacheTok: 0, searches: 0 };
+      models.set(model, row);
+    }
+    for (const [name, value] of Object.entries(counted)) row[name] += value;
+    row.responses = row.requests;
+  }
+  return usageResult(source, days);
 }
 
 const isAnthropicUsage = (page) => page && Array.isArray(page.data)
@@ -577,12 +723,15 @@ export function parseExport(json) {
   if (list.some((c) => c && c.mapping)) return parseChatGPT(list);
   if (list.some((c) => c && Array.isArray(c.chat_messages))) return parseClaude(list);
   if (list.some(isGeminiEvent)) return parseGemini(list);
+  if (list.some(isMistralMessage)) return parseMistral(list);
   return null;
 }
 
-// The text of a file: JSON (ChatGPT, Claude, Gemini) or CSV (Copilot).
+// The text of a file: JSON (ChatGPT, Claude, Gemini, Mistral, usage reports, team file)
+// or CSV (the consoles' exports, Copilot).
 // Returns null if the format is not recognised; throws an error if the JSON is invalid.
 export function parseFileText(text) {
   const clean = String(text).replace(/^\uFEFF/, "");
-  return /^\s*[[{]/.test(clean) ? parseExport(JSON.parse(clean)) : parseCopilotCsv(clean);
+  if (/^\s*[[{]/.test(clean)) return parseExport(JSON.parse(clean));
+  return parseUsageCsv(clean) || parseCopilotCsv(clean);
 }

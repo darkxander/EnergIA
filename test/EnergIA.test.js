@@ -537,3 +537,86 @@ test("price update: follows the public list within guards, and keeps the file's 
   assert.equal(updatePrices(current, { ...feed, "claude-a": entry("anthropic", -1, 15) }, "2026-11-10").refused.length, 1);
   assert.equal(updatePrices(current, { "claude-a": entry("anthropic", 3, 15) }, "2026-11-10").refused.length, 1);
 });
+
+test("Mistral export: one array of messages per conversation, in any order", async () => {
+  const { parseFileText, combine, rowsOf } = await import("../src/parsers.js");
+  const chat = "0b6c1d2e-1111-2222-3333-444455556666";
+  const message = (role, text, createdAt, extra = {}) => ({ id: "m", version: 0, chatId: chat, role, content: text,
+    contentChunks: null, createdAt, canvas: [], quotes: [], files: [], ...extra });
+  const file = [ // newest first, as in the export
+    message("assistant", "ignored", "2026-03-02T10:00:09.000Z", { contentChunks: [
+      { type: "text", text: "x".repeat(40) }, { type: "tool_call", name: "web_search" }, { type: "text", text: "y".repeat(40) }] }),
+    message("user", "b".repeat(20), "2026-03-02T10:00:00.000Z"),
+    message("assistant", "a".repeat(80), "2026-03-01T23:59:59.500Z"),
+    message("user", "q".repeat(40), "2026-03-01T23:59:00.236Z"),
+    message("user", "", "2026-03-01T23:58:00.000Z"), // empty: not a request
+    message("system", "hidden", "2026-03-01T23:57:00.000Z"),
+  ];
+  const parsed = parseFileText(JSON.stringify(file));
+  assert.deepEqual([parsed.source, parsed.conversations], ["mistral", 1]);
+  // Day 1: 10 tokens read, 20 generated. Day 2: 10 + 20 + 5 read; the chunks (80 characters), not the content.
+  assert.deepEqual(parsed.rows, [
+    { day: "2026-03-01", source: "mistral", model: "mistral", requests: 1, responses: 1, inTok: 10, outTok: 20 },
+    { day: "2026-03-02", source: "mistral", model: "mistral", requests: 1, responses: 1, inTok: 35, outTok: 20 },
+  ]);
+  // The same conversation imported again, longer, replaces the first; another one is added.
+  const longer = parseFileText(JSON.stringify([message("user", "z".repeat(4), "2026-03-03T08:00:00.000Z"), ...file]));
+  const other = parseFileText(JSON.stringify([{ ...message("user", "hi", "2026-03-04T08:00:00.000Z"), chatId: "other" },
+    { ...message("assistant", "hello there", "2026-03-04T08:00:05.000Z"), chatId: "other" }]));
+  const merged = combine(combine(parsed.items, longer.items).items, other.items);
+  assert.deepEqual([Object.keys(merged.items).length, merged.added], [2, 1]);
+  assert.equal(rowsOf("mistral", merged.items).reduce((sum, row) => sum + row.responses, 0), 3);
+  assert.equal(parseFileText("[]"), null);
+  assert.equal(parseFileText(JSON.stringify([{ chatId: "x", role: "user" }])), null); // no date: not a Mistral message
+});
+
+test("console CSV exports: Anthropic tokens, OpenAI activity old and new, and cost files", async () => {
+  const { parseFileText, combine, rowsOf } = await import("../src/parsers.js");
+  // Anthropic, current header; several keys and hours of the same day are added up.
+  const anthropic = parseFileText("\uFEFFusage_date_utc,model_version,api_key,workspace,usage_type,context_window,usage_input_tokens_no_cache,usage_input_tokens_cache_write_5m,usage_input_tokens_cache_write_1h,usage_input_tokens_cache_read,usage_output_tokens,web_search_count,inference_geo,speed\r\n"
+    + "2026-07-03 02:00,claude-opus-4-8,key-a,Default,standard,≤ 200k,100,20,30,4000,50,2,global,\r\n"
+    + "2026-07-03 05:00,claude-opus-4-8,key-b,Default,standard,≤ 200k,1,2,3,4,5,0,global,\r\n"
+    + "2026-07-04 00:00,claude-haiku-4-5,key-a,Default,standard,≤ 200k,7,0,0,0,9,0,global,\r\n"
+    + "2026-07-04 00:00,claude-haiku-4-5,key-a,Default,standard,≤ 200k,0,0,0,0,0,0,global,\r\n");
+  assert.deepEqual([anthropic.source, anthropic.days, anthropic.conversations], ["anthropicapi", true, 2]);
+  assert.deepEqual(anthropic.rows, [
+    { day: "2026-07-03", source: "anthropicapi", model: "claude-opus-4-8", requests: 0, responses: 0, inTok: 101, outTok: 55, cw5Tok: 22, cw1Tok: 33, cacheTok: 4004, searches: 2 },
+    { day: "2026-07-04", source: "anthropicapi", model: "claude-haiku-4-5", requests: 0, responses: 0, inTok: 7, outTok: 9 },
+  ]);
+  // Older header: a single cache-write column, a date rewritten by a spreadsheet, semicolons.
+  const older = parseFileText("usage_date_utc;model_version;usage_input_tokens_no_cache;usage_input_tokens_cache_write;usage_input_tokens_cache_read;usage_output_tokens\n"
+    + "29/08/2025;claude-sonnet-4-20250514;43;208310;867041;1997\n");
+  assert.deepEqual(older.rows, [{ day: "2025-08-29", source: "anthropicapi", model: "claude-sonnet-4-20250514", requests: 0, responses: 0,
+    inTok: 43, outTok: 1997, cw5Tok: 208310, cacheTok: 867041 }]);
+  // A day imported again, from the CSV or from the API answer, replaces the previous one.
+  const again = combine(anthropic.items, parseFileText("usage_date_utc,model_version,usage_input_tokens_no_cache,usage_output_tokens\n2026-07-03,claude-opus-4-8,1,1\n").items);
+  assert.deepEqual([Object.keys(again.items).length, again.updated, rowsOf("anthropicapi", again.items).find((row) => row.day === "2026-07-03").inTok], [2, 1, 1]);
+
+  // OpenAI, current names, in any order; input_tokens includes the cached ones.
+  const openai = parseFileText("start_time_iso,project_name,model,batch,input_tokens,input_cached_tokens,output_tokens,num_model_requests\n"
+    + "2026-11-01T00:00:00Z,bot,gpt-5-mini,false,2000.0,1500.0,300.0,12\n"
+    + "2026-11-01T00:00:00Z,bot,,false,10,0,5,1\n"
+    + "2026-11-02T00:00:00Z,bot,gpt-5-mini,false,,,,\n");
+  assert.deepEqual(openai.rows, [
+    { day: "2026-11-01", source: "openaiapi", model: "gpt-5-mini", requests: 12, responses: 12, inTok: 500, outTok: 300, cacheTok: 1500 },
+    { day: "2026-11-01", source: "openaiapi", model: "inconnu", requests: 1, responses: 1, inTok: 10, outTok: 5 },
+  ]);
+  const uncached = parseFileText("start_time,model,input_tokens,input_uncached_tokens,input_cache_write_tokens,input_cached_tokens,output_tokens,num_model_requests\n"
+    + "1793491200,gpt-5-mini,999,100,50,400,30,2\n");
+  assert.deepEqual(uncached.rows, [{ day: "2026-11-01", source: "openaiapi", model: "gpt-5-mini", requests: 2, responses: 2,
+    inTok: 100, outTok: 30, cw5Tok: 50, cacheTok: 400 }]);
+  // OpenAI before 2026 (a real header).
+  const legacy = parseFileText("organization_id,organization_name,operation,n_context_tokens_total,n_generated_tokens_total,api_key_id,api_key_name,api_key_redacted,api_key_type,project_id,project_name,request_type,n_cached_context_tokens_total,n_context_audio_tokens_total,n_generated_audio_tokens_total,usage_type,model,timestamp,user,num_requests,num_images,image_size,num_characters\n"
+    + "org-x,Personal,completion,7852.0,399.0,key_x,name,sk-...U4A,project,Default,Default,,852.0,0.0,0.0,text,gpt-4o-mini-2024-07-18,1745366400,someone,22,,,\n");
+  assert.deepEqual(legacy.rows, [{ day: "2025-04-23", source: "openaiapi", model: "gpt-4o-mini-2024-07-18", requests: 22, responses: 22,
+    inTok: 7000, outTok: 399, cacheTok: 852 }]);
+
+  // Cost exports hold no tokens: recognised, nothing counted.
+  for (const cost of ["usage_date_utc,model,workspace,api_key,usage_type,context_window,token_type,cost_usd,cost_type\n2026-03-13,Claude Haiku 4.5,W,k,message,≤ 200k,input_cache_read,1.41,token\n",
+    'start_time,end_time,amount_value,amount_currency,line_item,project_id\n1742774400,1742860800,2.10,usd,"gpt-4o, input",proj\n']) {
+    assert.deepEqual(parseFileText(cost), { costOnly: true });
+  }
+  // A Copilot file is still read as such, and an unknown CSV is refused.
+  assert.equal(parseFileText("Conversation,Time,Author,Message\nA,2026-01-01T00:00:00,User,hi\nA,2026-01-01T00:00:05,AI,hello\n").source, "copilot");
+  assert.equal(parseFileText("a,b\n1,2\n"), null);
+});

@@ -50,8 +50,8 @@ STATIC = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8"
           ".js": "text/javascript; charset=utf-8", ".json": "application/json"}
 
 
-PICK_PROMPT = {"fr": "Choisissez votre export ChatGPT, Claude, Gemini ou Copilot (.zip, .json ou .csv)",
-               "en": "Choose your ChatGPT, Claude, Gemini or Copilot export (.zip, .json or .csv)"}
+PICK_PROMPT = {"fr": "Choisissez votre export ChatGPT, Claude, Gemini, Mistral ou Copilot (.zip, .json ou .csv)",
+               "en": "Choose your ChatGPT, Claude, Gemini, Mistral or Copilot export (.zip, .json or .csv)"}
 PORT_ERROR = {"fr": "port {port} indisponible : {reason}", "en": "port {port} unavailable: {reason}"}
 SERVING = {"fr": "EnergIA : tableau de bord sur {url} (Ctrl+C pour arrêter)",
            "en": "EnergIA: dashboard at {url} (Ctrl+C to stop)"}

@@ -36,7 +36,7 @@ not cover: training the models, manufacturing the servers, networks and your own
 by the provider: tokens read, written to the cache, re-read from the cache and generated.
 They are measured, not estimated.
 
-**Conversation exports (ChatGPT, Claude, Gemini, Copilot).** Exports do not give tokens.
+**Conversation exports (ChatGPT, Claude, Gemini, Mistral, Copilot).** Exports do not give tokens.
 EnergIA estimates them from the length of the text, at 4 characters per token (3.5
 characters per token for a Claude export), and counts the context re-read at each reply.
 

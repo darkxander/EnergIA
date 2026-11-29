@@ -7,11 +7,11 @@ import { drawCard } from "./card.js";
 import { reportHtml, shiftMonth } from "./report.js";
 
 const SOURCES = {
-  chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", copilot: "Copilot", claudecode: "Claude Code", cowork: "Claude Cowork",
+  chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", mistral: "Mistral", copilot: "Copilot", claudecode: "Claude Code", cowork: "Claude Cowork",
   anthropicapi: LANG === "fr" ? "API Anthropic" : "Anthropic API", openaiapi: LANG === "fr" ? "API OpenAI" : "OpenAI API",
 };
 const USAGE_SOURCES = ["anthropicapi", "openaiapi"]; // organisation usage reports: kept per day, not per conversation
-const NO_MODEL = ["claude", "gemini", "copilot"]; // exports that do not say which model answered
+const NO_MODEL = ["claude", "gemini", "mistral", "copilot"]; // exports that do not say which model answered
 const LIVE_SOURCES = ["claudecode", "cowork"]; // measured on this computer by the plugin, without an import
 const API_HEADERS = { "X-EnergIA": "1" };
 const DATA_KEY = "EnergIA.data.v1";
@@ -199,18 +199,24 @@ function placeBlocks(hasData) {
 
 // ---------- Import ----------
 
+const MISTRAL_CHAT = /(^|\/)chat-[0-9a-f-]{36}\.json$/i;
+
+// The texts to read in a file: [{ text, optional }].
 async function readFile(file) {
   const texts = [];
   if (/\.zip$/i.test(file.name)) {
     const entries = await listZipEntries(file);
     // ChatGPT and Claude: conversations.json; Google Takeout: the JSON file in the Gemini
-    // apps folder; Microsoft: Copilot's CSV files.
+    // apps folder; Mistral: one chat-<uuid>.json per conversation; Microsoft: Copilot's CSV files.
     const wanted = entries.filter((e) => /(^|\/)conversations[^/]*\.json$/i.test(e.name)
-      || /gemini[^/]*\/[^/]*\.json$/i.test(e.name) || /copilot[^/]*\.csv$/i.test(e.name));
+      || /gemini[^/]*\/[^/]*\.json$/i.test(e.name) || MISTRAL_CHAT.test(e.name) || /copilot[^/]*\.csv$/i.test(e.name));
     if (!wanted.length) throw new Error(t("status.noConversations", { file: file.name }));
-    for (const entry of wanted) texts.push(await readZipEntryText(file, entry));
+    for (const entry of wanted) {
+      // One conversation among hundreds may be empty: it is skipped, not an error.
+      texts.push({ text: await readZipEntryText(file, entry), optional: MISTRAL_CHAT.test(entry.name) });
+    }
   } else {
-    texts.push(await file.text());
+    texts.push({ text: await file.text(), optional: false });
   }
   return texts;
 }
@@ -220,17 +226,23 @@ async function importFiles(files) {
   setStatus(t("status.parsing"));
   const imported = {};
   const teamFiles = [];
+  const notes = []; // files recognised from which nothing is counted
   try {
     for (const file of files) {
-      for (const text of await readFile(file)) {
+      for (const { text, optional } of await readFile(file)) {
         let parsed;
         try {
           parsed = parseFileText(text);
         } catch {
           throw new Error(t("status.notJson", { file: file.name }));
         }
+        if (!parsed && optional) continue;
         if (!parsed) throw new Error(t("status.unknownFormat", { file: file.name }));
         if (parsed.promptsOnly) continue; // prompts without replies: nothing to count
+        if (parsed.costOnly) {
+          notes.push(t("status.costOnly", { file: file.name }));
+          continue;
+        }
         if (parsed.team) {
           teamFiles.push(parsed);
           continue;
@@ -243,6 +255,10 @@ async function importFiles(files) {
     return;
   }
 
+  if (!Object.keys(imported).length && !teamFiles.length) {
+    setStatus(notes.length ? `${notes.join(" · ")}.` : t("status.nothing"), true);
+    return;
+  }
   // The sample data disappears as soon as a real file is imported.
   for (const source of Object.keys(state.data)) if (state.data[source].sample) delete state.data[source];
   const summary = [];
@@ -273,7 +289,7 @@ async function importFiles(files) {
     saveTeam();
   }
   saveData();
-  setStatus(t("status.imported", { summary: summary.join(" · ") }));
+  setStatus(t("status.imported", { summary: [...summary, ...notes].join(" · ") }));
   render();
 }
 
@@ -800,6 +816,7 @@ const SETTING_GROUPS = [
     ["ChatGPT", "subs.chatgpt"],
     ["Claude", "subs.claude"],
     ["Gemini", "subs.gemini"],
+    ["Mistral", "subs.mistral"],
     ["Copilot", "subs.copilot"],
   ]],
 ];

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EnergIA – ce que représente votre usage de l'IA</title>
-  <link rel="stylesheet" href="styles.css?v=814e2d1b">
+  <link rel="stylesheet" href="styles.css?v=b8e061db">
 </head>
 <body class="viz-root">
   <header class="top">
@@ -24,7 +24,7 @@
     <section id="import-card" class="card" aria-labelledby="import-title">
       <h2 id="import-title" data-i18n="import.title">Importer mes données</h2>
       <div id="drop" class="drop">
-        <p><strong id="drop-title" data-i18n="import.dropTitle">Déposez ici votre export ChatGPT, Claude, Gemini ou Copilot</strong><br>
+        <p><strong id="drop-title" data-i18n="import.dropTitle">Déposez ici votre export ChatGPT, Claude, Gemini, Mistral ou Copilot</strong><br>
           <span id="drop-hint" class="muted" data-i18n="import.dropHint">Archive .zip, fichier .json ou fichier .csv</span></p>
         <div class="actions">
           <button id="pick" type="button" class="primary" data-i18n="import.pick" disabled>Choisir un fichier</button>
@@ -40,10 +40,11 @@
           <li data-i18n="help.chatgpt"><strong>ChatGPT</strong> : Paramètres → Gestion des données → Exporter les données. Un lien de téléchargement arrive par e-mail.</li>
           <li data-i18n="help.claude"><strong>Claude</strong> : Paramètres → Confidentialité → Exporter les données, sur le web ou dans l'appli pour ordinateur (pas sur mobile). Un lien de téléchargement arrive par e-mail ; il expire au bout de 24 heures.</li>
           <li data-i18n="help.gemini"><strong>Gemini</strong> : sur takeout.google.com, ne cochez que « Mon activité », puis dans ses options ne gardez que les applis Gemini et choisissez le format JSON (par défaut, c'est du HTML, qui n'est pas lu). Importez l'archive ou son fichier .json.</li>
+          <li data-i18n="help.mistral"><strong>Mistral</strong> (Le Chat, devenu Vibe) : sur admin.mistral.ai/account/export, bouton « Exporter ». Importez l'archive .zip téléchargée.</li>
           <li data-i18n="help.copilot"><strong>Copilot</strong> : sur account.microsoft.com/privacy, rubrique Copilot, « Exporter tout l'historique d'activité ». Importez le ou les fichiers .csv téléchargés.</li>
-          <li data-i18n="help.usage"><strong>Relevés d'organisation</strong> : un administrateur peut télécharger la réponse JSON de l'API d'usage d'Anthropic (<code>/v1/organizations/usage_report/messages</code>) ou d'OpenAI (<code>/v1/organization/usage/completions</code>), par jour et groupée par modèle, puis l'importer ici. Ce sont des tokens réels pour toute l'organisation ; les commandes sont dans le README.</li>
+          <li data-i18n="help.usage"><strong>Relevés d'organisation</strong> : un administrateur peut télécharger la réponse JSON de l'API d'usage d'Anthropic (<code>/v1/organizations/usage_report/messages</code>) ou d'OpenAI (<code>/v1/organization/usage/completions</code>), par jour et groupée par modèle, puis l'importer ici. Ce sont des tokens réels pour toute l'organisation ; les commandes sont dans le README. Le fichier .csv du bouton « Exporter » de la page d'usage de leur console est lu aussi (l'export des tokens ou de l'activité, pas celui des coûts).</li>
         </ul>
-        <p class="muted" data-i18n="help.unverified">La lecture des exports Gemini et Copilot repose sur des descriptions publiques de leur format et n'a pas encore été vérifiée sur de vrais exports. Ces exports ne disent pas quel modèle a répondu.</p>
+        <p class="muted" data-i18n="help.unverified">La lecture des exports Gemini, Mistral et Copilot, et celle des fichiers .csv des consoles, repose sur des descriptions publiques de leur format et n'a pas encore été vérifiée sur de vrais fichiers. Les exports Gemini, Mistral et Copilot ne disent pas quel modèle a répondu.</p>
         <p class="muted" data-i18n="help.team">Pas de bouton « Exporter les données » dans Claude ? Avec un compte d'organisation (Team ou Enterprise), l'export doit d'abord être autorisé par un propriétaire de l'organisation. Sans cela, seuls Claude Code et Claude Cowork peuvent être mesurés.</p>
         <p class="muted" data-i18n="help.replace">Un nouvel import s'ajoute au précédent pour le même service : les conversations déjà importées ne sont pas comptées deux fois. « Supprimer » repart de zéro.</p>
       </details>
@@ -87,6 +88,7 @@
             <option value="chatgpt">ChatGPT (export)</option>
             <option value="claude">Claude (export)</option>
             <option value="gemini">Gemini (export)</option>
+            <option value="mistral">Mistral (export)</option>
             <option value="copilot">Copilot (export)</option>
             <option value="claudecode">Claude Code</option>
             <option value="cowork">Claude Cowork</option>
@@ -183,16 +185,16 @@
   <script type="importmap">
   {
     "imports": {
-      "./src/card.js": "./src/card.js?v=814e2d1b",
-      "./src/csv.js": "./src/csv.js?v=814e2d1b",
-      "./src/i18n.js": "./src/i18n.js?v=814e2d1b",
-      "./src/model.js": "./src/model.js?v=814e2d1b",
-      "./src/parsers.js": "./src/parsers.js?v=814e2d1b",
-      "./src/report.js": "./src/report.js?v=814e2d1b",
-      "./src/zip.js": "./src/zip.js?v=814e2d1b"
+      "./src/card.js": "./src/card.js?v=b8e061db",
+      "./src/csv.js": "./src/csv.js?v=b8e061db",
+      "./src/i18n.js": "./src/i18n.js?v=b8e061db",
+      "./src/model.js": "./src/model.js?v=b8e061db",
+      "./src/parsers.js": "./src/parsers.js?v=b8e061db",
+      "./src/report.js": "./src/report.js?v=b8e061db",
+      "./src/zip.js": "./src/zip.js?v=b8e061db"
     }
   }
   </script>
-  <script type="module" src="src/app.js?v=814e2d1b"></script>
+  <script type="module" src="src/app.js?v=b8e061db"></script>
 </body>
 </html>
