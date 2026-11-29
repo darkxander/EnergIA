@@ -495,6 +495,19 @@ class ServerTest(unittest.TestCase):
         out = io.StringIO()
         self.assertEqual(server.serve_only(self.port, browser=False, out=out, dashboard=offline_dashboard(self)), 1)
         self.assertIn(str(self.port), out.getvalue())
+        # Asked to open the browser while EnergIA already answers on that port: it shows
+        # the dashboard that is running, instead of failing.
+        opened, out = [], io.StringIO()
+        self.assertEqual(server.serve_only(self.port, out=out, dashboard=offline_dashboard(self),
+                                           open_url=opened.append), 0)
+        self.assertEqual((opened, out.getvalue()), ([f"http://127.0.0.1:{self.port}/"], ""))
+        # A port held by something else is still an error.
+        import socket
+        with socket.socket() as other:
+            other.bind(("127.0.0.1", 0))
+            other.listen(1)
+            taken = other.getsockname()[1]
+            self.assertFalse(server.energia_answers(taken, timeout=0.2))
 
     def test_open_only_known_links(self):
         api = {"X-EnergIA": "1"}

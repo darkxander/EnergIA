@@ -378,6 +378,22 @@ test("install.sh: valid syntax, and no variable stuck to an accented character",
   assert.deepEqual(readFileSync(path, "utf8").match(/\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7f]/g), null);
 });
 
+test("install.ps1: plain ASCII, balanced, and the address the README gives", () => {
+  const text = readFileSync(new URL("../install.ps1", import.meta.url), "utf8");
+  // Windows PowerShell 5.1 misreads accented letters in a script without a byte-order mark.
+  assert.deepEqual(text.match(/[^\x00-\x7f]/g), null);
+  assert.ok(!text.includes("\r"));
+  const count = (char) => text.split(char).length - 1;
+  assert.deepEqual([count("{"), count("(")], [count("}"), count(")")]);
+  const command = "irm https://raw.githubusercontent.com/darkxander/EnergIA/main/install.ps1 | iex";
+  for (const name of ["install.ps1", "README.md", "README.fr.md"]) {
+    assert.ok(readFileSync(new URL(`../${name}`, import.meta.url), "utf8").includes(command), name);
+  }
+  // Piped into iex, "exit" would close the user's window: only allowed when run from a file.
+  assert.deepEqual(text.match(/^.*(?<!\.)\bexit\b.*$/gm).filter((line) => !line.trim().startsWith("#")),
+    ["  if ($PSCommandPath) { exit 1 } # run from a file: the exit code tells the caller"]);
+});
+
 test("team file: counters only, and a file received is read with caution", async () => {
   const { parseFileText, teamFile } = await import("../src/parsers.js");
   const row = (extra) => ({ day: "2026-11-01", source: "chatgpt", model: "gpt-4o", requests: 2, responses: 2, inTok: 10, outTok: 20, ...extra });

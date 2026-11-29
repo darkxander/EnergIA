@@ -162,8 +162,33 @@ If you prefer to read a script before running it, download it first, then run
 `sh install.sh`. To uninstall: `sh install.sh --uninstall` (counters and settings are
 kept).
 
-Checked on macOS and on Linux (Debian, in a container). There is no script for Windows:
-use the server-only mode.
+Checked on macOS and on Linux (Debian, in a container).
+
+### On Windows
+
+In PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/darkxander/EnergIA/main/install.ps1 | iex
+```
+
+The script ([install.ps1](install.ps1)) does not ask for administrator rights and does not
+install Python: it needs Python 3.9 or later, already there. It:
+
+- copies EnergIA into `%LOCALAPPDATA%\Programs\EnergIA`; run again, it updates this copy;
+- creates an "EnergIA" shortcut in the Start menu, which opens the dashboard in your
+  browser and adds the icon to the notification area, with no console window. Used again
+  while EnergIA is already running, the shortcut simply shows the dashboard again.
+
+To read the script before running it, download it, then run
+`powershell -ExecutionPolicy Bypass -File install.ps1`; add `-Uninstall` to uninstall
+(counters and settings are kept).
+
+**This script has not been tried on real Windows yet.** It was run with PowerShell 7 on
+Linux, in a container: copying the files, updating, uninstalling and the error cases work.
+Creating the shortcut, finding Python on Windows and Windows PowerShell 5.1 could not be
+tried. If you run it, feedback in an [issue](https://github.com/darkxander/EnergIA/issues)
+really helps.
 
 ## Installing in the menu bar by hand (macOS)
 
@@ -330,7 +355,7 @@ The detail, assumption by assumption, with the sources and what remains fragile,
 | `src/model.js` | Computing energy, CO₂, water and cost |
 | `src/defaults.json`, `src/prices.json`, `src/carbon.json` | Default assumptions, model prices, carbon intensity per country |
 | `METHOD.md`, `METHOD.fr.md` | Method and sources |
-| `install.sh` | One-command install |
+| `install.sh`, `install.ps1` | One-command install (macOS and Linux; Windows) |
 | `EnergIA.py`, `menubar/` | SwiftBar plugin and server-only mode: Claude Code logs, local server, exchange rate, Windows icon |
 | `tools/make_icons.py` | Draws the two Windows icons |
 | `tools/stamp.mjs` | Stamps the page's files with a version number |
@@ -358,8 +383,8 @@ what remains is mostly checking in real conditions.
 1. **Checking what could not be checked.** Several parts were written without being able
    to try them in real conditions. If you are in one of these cases, feedback in an
    [issue](https://github.com/darkxander/EnergIA/issues) really helps:
-   - on Windows: the server-only mode, its notification-area icon and the location of
-     Cowork sessions;
+   - on Windows: the one-command install, the server-only mode, its notification-area
+     icon and the location of Cowork sessions;
    - real Gemini, Copilot and Claude exports (only the ChatGPT export has been read for
      real);
    - real answers of the Anthropic and OpenAI usage APIs;
@@ -377,13 +402,12 @@ Then, in no set order:
 - **Method**: it is now [documented with its sources](METHOD.md). One default value still
   has no source: the weight of tokens re-read from the cache, which matters most for Claude
   Code.
-- **Windows**: a one-command install, as on macOS and Linux.
 
 Already done, for the record: the server-only mode, English (page, plugin, README,
 comments, commit messages, internal names), the choice of country, alert thresholds, the CSV and image
 exports, imports that add up, Gemini and Copilot, the one-command install, the team
-version, the monthly report, reading the APIs' usage reports and automatic price
-updates.
+version, the monthly report, reading the APIs' usage reports, automatic price
+updates, and the one-command install on Windows (to be checked).
 
 ## Supporting the project
 

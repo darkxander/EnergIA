@@ -371,7 +371,20 @@ def windows_tray(lang, on_open):
     return tray.Tray(lang, on_open)
 
 
-def serve_only(port=PORT, browser=True, out=None, wait=None, tray=windows_tray, dashboard=None):
+def energia_answers(port, timeout=3):
+    """True if an EnergIA server is already listening on this local port."""
+    import urllib.request
+    try:
+        request = urllib.request.Request(f"http://127.0.0.1:{port}/api/beat", headers={"X-EnergIA": "1"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            answer = json.loads(response.read(10_000))
+        return isinstance(answer, dict) and answer.get("ok") is True and "compactTitle" in answer
+    except (OSError, ValueError):
+        return False
+
+
+def serve_only(port=PORT, browser=True, out=None, wait=None, tray=windows_tray, dashboard=None,
+               open_url=webbrowser.open):
     """The "server only" mode: no menu bar, the dashboard opens in the default
     browser. On Windows, an icon in the notification area shows the day's energy.
     Returns the program's exit code."""
@@ -383,6 +396,11 @@ def serve_only(port=PORT, browser=True, out=None, wait=None, tray=windows_tray, 
     try:
         server = serve(dash, port)
     except OSError as e:
+        if browser and energia_answers(port):
+            # Launched a second time (the Start menu shortcut, on Windows): the dashboard
+            # that is already running is simply shown again.
+            open_url(f"http://127.0.0.1:{port}/")
+            return 0
         print(PORT_ERROR[lang].format(port=port, reason=e.strerror), file=out, flush=True)
         print(PORT_HINT[lang], file=out, flush=True)
         return 1
@@ -390,8 +408,8 @@ def serve_only(port=PORT, browser=True, out=None, wait=None, tray=windows_tray, 
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(SERVING[lang].format(url=url), file=out, flush=True)
     if browser:
-        webbrowser.open(url)
-    icon = tray(lang, lambda: webbrowser.open(url)) if tray else None
+        open_url(url)
+    icon = tray(lang, lambda: open_url(url)) if tray else None
     if icon and not icon.start():
         import tray as tray_texts
         print(tray_texts.TEXTS[lang]["failed"].format(reason=icon.error), file=out, flush=True)

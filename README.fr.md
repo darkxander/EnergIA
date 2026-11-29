@@ -169,8 +169,33 @@ Si vous préférez lire un script avant de le lancer, téléchargez-le d'abord, 
 `sh install.sh`. Pour désinstaller : `sh install.sh --uninstall` (les compteurs et les
 réglages sont conservés).
 
-Vérifié sur macOS et sous Linux (Debian, dans un conteneur). Il n'y a pas de script pour
-Windows : utilisez le mode « serveur seul ».
+Vérifié sur macOS et sous Linux (Debian, dans un conteneur).
+
+### Sous Windows
+
+Dans PowerShell :
+
+```powershell
+irm https://raw.githubusercontent.com/darkxander/EnergIA/main/install.ps1 | iex
+```
+
+Le script ([install.ps1](install.ps1)) ne demande pas de droits d'administrateur et
+n'installe pas Python : il lui faut Python 3.9 ou plus récent, déjà présent. Il :
+
+- copie EnergIA dans `%LOCALAPPDATA%\Programs\EnergIA` ; relancé, il met cette copie à jour ;
+- crée un raccourci « EnergIA » dans le menu Démarrer, qui ouvre le tableau de bord dans
+  votre navigateur et ajoute l'icône dans la zone de notification, sans fenêtre de console.
+  Relancé alors qu'EnergIA tourne déjà, le raccourci rouvre simplement le tableau de bord.
+
+Pour lire le script avant de le lancer, téléchargez-le, puis lancez
+`powershell -ExecutionPolicy Bypass -File install.ps1` ; ajoutez `-Uninstall` pour
+désinstaller (les compteurs et les réglages sont conservés).
+
+**Ce script n'a pas encore été essayé sur un vrai Windows.** Il a été lancé avec
+PowerShell 7 sous Linux, dans un conteneur : copie des fichiers, mise à jour,
+désinstallation et cas d'erreur fonctionnent. La création du raccourci, la recherche de
+Python sous Windows et Windows PowerShell 5.1 n'ont pas pu être essayés. Si vous le lancez,
+un retour dans une [issue](https://github.com/darkxander/EnergIA/issues) aide vraiment.
 
 ## Installer dans la barre de menus à la main (macOS)
 
@@ -347,7 +372,7 @@ Le détail, hypothèse par hypothèse, avec les sources et ce qui reste fragile,
 | `src/model.js` | Calcul de l'énergie, du CO₂, de l'eau et du coût |
 | `src/defaults.json`, `src/prices.json`, `src/carbon.json` | Hypothèses par défaut, prix des modèles, intensité carbone par pays |
 | `METHOD.fr.md`, `METHOD.md` | Méthode et sources |
-| `install.sh` | Installation en une commande |
+| `install.sh`, `install.ps1` | Installation en une commande (macOS et Linux ; Windows) |
 | `EnergIA.py`, `menubar/` | Plugin SwiftBar et mode « serveur seul » : journaux Claude Code, serveur local, taux de change, icône Windows |
 | `tools/make_icons.py` | Dessine les deux icônes Windows |
 | `tools/stamp.mjs` | Numérote les fichiers de la page à chaque version |
@@ -377,8 +402,8 @@ ce qui reste est surtout de la vérification sur le terrain.
 1. **Vérifier ce qui n'a pas pu l'être.** Plusieurs parties ont été écrites sans pouvoir
    être essayées en conditions réelles. Si vous êtes dans l'un de ces cas, un retour dans
    une [issue](https://github.com/darkxander/EnergIA/issues) aide vraiment :
-   - sous Windows : le mode « serveur seul », son icône dans la zone de notification et
-     l'emplacement des sessions Cowork ;
+   - sous Windows : l'installation en une commande, le mode « serveur seul », son icône
+     dans la zone de notification et l'emplacement des sessions Cowork ;
    - de vrais exports Gemini, Copilot et Claude (seul l'export ChatGPT a été lu en vrai) ;
    - de vraies réponses des API d'usage d'Anthropic et d'OpenAI ;
    - la version équipe avec de vraies personnes, et l'impression du rapport en PDF ;
@@ -397,13 +422,12 @@ Puis, sans ordre arrêté :
 - **Méthode** : elle est maintenant [documentée avec ses sources](METHOD.fr.md). Une valeur
   par défaut reste sans source : le poids des tokens relus du cache, qui compte surtout
   pour Claude Code.
-- **Windows** : une installation en une commande, comme sous macOS et Linux.
 
 Déjà fait, pour mémoire : le mode « serveur seul », l'anglais (page, plugin, README,
 commentaires, messages de commit, noms internes du code), le choix du pays, les seuils d'alerte, les exports CSV et
 image, les imports qui se cumulent, Gemini et Copilot, l'installation en une commande, la
 version équipe, le rapport mensuel, la lecture des relevés d'usage des API et la mise à
-jour automatique des prix.
+jour automatique des prix, et l'installation en une commande sous Windows (à vérifier).
 
 ## Soutenir le projet
 
