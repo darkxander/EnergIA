@@ -56,6 +56,15 @@ part. Il faut un navigateur de 2021 environ ou plus récent, et de 2023 ou plus 
 ouvrir directement les archives `.zip` ; sur un navigateur plus ancien, la page le signale
 au lieu de rester vide.
 
+La version en ligne compte ses visites, pour savoir si la page sert. À chaque ouverture de
+la page, une requête part vers [GoatCounter](https://www.goatcounter.com), un compteur
+d'audience libre qui ne dépose aucun cookie. Elle porte l'adresse de la page et le nom du
+site d'où vous venez, et rien de vos fichiers, de vos chiffres ni de vos réglages. Aucun
+code tiers ne tourne dans la page. Rien n'est compté si votre navigateur demande à ne pas
+être suivi (Do Not Track, Global Privacy Control), ni sur une copie que vous faites tourner
+vous-même, ni dans l'extension de la barre de menus. Le code est dans
+[`src/visits.js`](src/visits.js).
+
 Pour la faire tourner vous-même, il faut un serveur local, la page chargeant des modules
 JavaScript :
 
@@ -83,7 +92,7 @@ Pour obtenir un export :
   rubrique Copilot, « Exporter tout l'historique d'activité ». Vous obtenez des fichiers
   `.csv`.
 
-Les fichiers sont analysés dans le navigateur. Rien n'est envoyé sur Internet, et le
+Les fichiers sont analysés dans le navigateur. Rien de leur contenu n'est envoyé sur Internet, et le
 texte des conversations n'est pas conservé : seuls des compteurs par jour et par modèle
 sont gardés dans le stockage local du navigateur, rangés par conversation sous une clé
 anonyme.
@@ -383,6 +392,7 @@ Le détail, hypothèse par hypothèse, avec les sources et ce qui reste fragile,
 | `src/i18n.js` | Textes de l'interface en français et en anglais |
 | `src/csv.js` | Écriture de l'export CSV |
 | `src/card.js` | Dessin de l'image de résumé |
+| `src/visits.js` | Compteur de visites de la version en ligne |
 | `src/report.js` | Document du rapport mensuel |
 | `src/model.js` | Calcul de l'énergie, du CO₂, de l'eau et du coût |
 | `src/defaults.json`, `src/prices.json`, `src/carbon.json` | Hypothèses par défaut, prix des modèles, intensité carbone par pays |

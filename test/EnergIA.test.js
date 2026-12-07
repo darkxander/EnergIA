@@ -203,6 +203,40 @@ test("i18n: every text marked in index.html has its English version", async () =
   for (const key of keys) assert.ok(PAGE_EN[key], key);
 });
 
+test("visits: only the online version is counted, and only with a path and a site name", async () => {
+  const { visitUrl, countVisit, HOST, OPT_OUT_KEY } = await import("../src/visits.js");
+  const online = { hostname: HOST, pathname: "/EnergIA/", search: "?x=1", hash: "" };
+  const visit = (extra) => visitUrl({ page: online, counter: "sample", ...extra });
+
+  assert.equal(visit({}), "https://sample.goatcounter.com/count?p=%2FEnergIA%2F");
+  // Only the name of the site the visitor came from, and not our own pages.
+  assert.equal(visit({ referrer: "https://www.linkedin.com/feed/update/123?secret=1" }),
+    "https://sample.goatcounter.com/count?p=%2FEnergIA%2F&r=www.linkedin.com");
+  assert.equal(visit({ referrer: `https://${HOST}/EnergIA/` }), visit({}));
+  assert.equal(visit({ referrer: "not an address" }), visit({}));
+
+  // Never counted: no counter, another host, opted out, asked not to be tracked, automated.
+  assert.equal(visit({ counter: "" }), null);
+  for (const hostname of ["127.0.0.1", "localhost", "someone.github.io"]) {
+    assert.equal(visit({ page: { ...online, hostname } }), null, hostname);
+  }
+  assert.equal(visit({ optedOut: true }), null);
+  assert.equal(visit({ browser: { doNotTrack: "1" } }), null);
+  assert.equal(visit({ browser: { globalPrivacyControl: true } }), null);
+  assert.equal(visit({ browser: { webdriver: true } }), null);
+
+  // In the page: "#nocount" is remembered, and a failure never reaches the page.
+  const stored = new Map();
+  const win = {
+    location: { ...online, hash: "#nocount" }, document: { referrer: "" }, navigator: {},
+    localStorage: { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value), removeItem: (key) => stored.delete(key) },
+    Image: class { set src(url) { throw new Error(`requested ${url}`); } },
+  };
+  assert.equal(countVisit(win), false);
+  assert.equal(stored.get(OPT_OUT_KEY), "1");
+  assert.equal(countVisit({}), false);
+});
+
 test("zip: errors carry a code that the interface translates", async () => {
   const { TEXTS } = await import("../src/i18n.js");
   await assert.rejects(listZipEntries(new Blob(["pas un zip, mais assez long pour être lu"])), { code: "zip.invalid" });

@@ -55,6 +55,14 @@ GitHub Pages; your files are still analysed in your browser and are not sent any
 needs a browser from about 2021 or later, and from 2023 or later to open `.zip` archives
 directly; on an older one, the page says so instead of staying blank.
 
+The online version counts its visits, to know whether the page is used. Each time the page
+is opened, one request goes to [GoatCounter](https://www.goatcounter.com), a free-software
+audience counter that sets no cookie. It carries the page's address and the name of the
+site you came from, and nothing about your files, your figures or your settings. No
+third-party code runs in the page. Nothing is counted if your browser asks not to be
+tracked (Do Not Track, Global Privacy Control), nor on a copy you run yourself, nor in the
+menu bar plugin. The code is in [`src/visits.js`](src/visits.js).
+
 To run it yourself, the page loads JavaScript modules, so it needs a local server:
 
 ```sh
@@ -79,7 +87,7 @@ To get an export:
 - **Copilot**: on [account.microsoft.com/privacy](https://account.microsoft.com/privacy),
   under Copilot, "Export all activity history". You get `.csv` files.
 
-Files are analysed in the browser. Nothing is sent over the Internet, and the text of your
+Files are analysed in the browser. None of their content is sent over the Internet, and the text of your
 conversations is not kept: only counters per day and per model are stored in the browser's
 local storage, grouped by conversation under an anonymous key.
 
@@ -365,6 +373,7 @@ The detail, assumption by assumption, with the sources and what remains fragile,
 | `src/i18n.js` | Interface texts in French and English |
 | `src/csv.js` | Writing the CSV export |
 | `src/card.js` | Drawing the summary image |
+| `src/visits.js` | Visit counter of the online version |
 | `src/report.js` | The monthly report document |
 | `src/model.js` | Computing energy, CO₂, water and cost |
 | `src/defaults.json`, `src/prices.json`, `src/carbon.json` | Default assumptions, model prices, carbon intensity per country |

@@ -333,7 +333,7 @@ export const PAGE_EN = {
   "import.dropHint": ".zip archive, .json file or .csv file",
   "import.pick": "Choose a file",
   "import.sample": "See an example",
-  "import.privacy": "Your files are analysed in your browser. Nothing is sent over the Internet, and the text of your conversations is not kept.",
+  "import.privacy": "Your files are analysed in your browser. None of their content is sent over the Internet, and the text of your conversations is not kept.",
   "help.summary": "How do I get my export?",
   "help.chatgpt": "<strong>ChatGPT</strong>: Settings → Data controls → Export data. A download link arrives by email.",
   "help.gemini": "<strong>Gemini</strong>: on takeout.google.com, tick only “My Activity”, then in its options keep only Gemini Apps and choose the JSON format (the default is HTML, which is not read). Import the archive or its .json file.",
@@ -384,6 +384,7 @@ export const PAGE_EN = {
   "foot.free": "EnergIA is free and open.",
   "foot.sponsor": "♥ Support the project",
   "foot.source": "Source code",
+  "foot.visits": "This online version counts its visits, with no cookie: only the page's address and the name of the site you came from are sent.",
 };
 
 export function translate(lang, key, vars = {}) {

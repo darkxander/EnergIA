@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EnergIA – ce que représente votre usage de l'IA</title>
-  <link rel="stylesheet" href="styles.css?v=b8e061db">
+  <link rel="stylesheet" href="styles.css?v=594dfaed">
 </head>
 <body class="viz-root">
   <header class="top">
@@ -32,7 +32,7 @@
         </div>
         <input id="file" type="file" accept=".zip,.json,.csv" multiple hidden>
       </div>
-      <p class="muted" data-i18n="import.privacy">Vos fichiers sont analysés dans votre navigateur. Rien n'est envoyé sur Internet, et le texte de vos conversations n'est pas conservé.</p>
+      <p class="muted" data-i18n="import.privacy">Vos fichiers sont analysés dans votre navigateur. Rien de leur contenu n'est envoyé sur Internet, et le texte de vos conversations n'est pas conservé.</p>
       <div id="sources"></div>
       <details>
         <summary data-i18n="help.summary">Comment obtenir mon export ?</summary>
@@ -158,6 +158,7 @@
       <p><span data-i18n="foot.free">EnergIA est gratuite et ouverte.</span>
         <a href="https://github.com/sponsors/darkxander" data-link="sponsor" target="_blank" rel="noopener" data-i18n="foot.sponsor">♥ Soutenir le projet</a>
         · <a href="https://github.com/darkxander/EnergIA" data-link="source" target="_blank" rel="noopener" data-i18n="foot.source">Code source</a></p>
+      <p id="foot-visits" hidden data-i18n="foot.visits">Cette version en ligne compte ses visites, sans cookie : seuls l'adresse de la page et le nom du site d'où vous venez sont transmis.</p>
     </footer>
   </main>
 
@@ -185,16 +186,17 @@
   <script type="importmap">
   {
     "imports": {
-      "./src/card.js": "./src/card.js?v=b8e061db",
-      "./src/csv.js": "./src/csv.js?v=b8e061db",
-      "./src/i18n.js": "./src/i18n.js?v=b8e061db",
-      "./src/model.js": "./src/model.js?v=b8e061db",
-      "./src/parsers.js": "./src/parsers.js?v=b8e061db",
-      "./src/report.js": "./src/report.js?v=b8e061db",
-      "./src/zip.js": "./src/zip.js?v=b8e061db"
+      "./src/card.js": "./src/card.js?v=594dfaed",
+      "./src/csv.js": "./src/csv.js?v=594dfaed",
+      "./src/i18n.js": "./src/i18n.js?v=594dfaed",
+      "./src/model.js": "./src/model.js?v=594dfaed",
+      "./src/parsers.js": "./src/parsers.js?v=594dfaed",
+      "./src/report.js": "./src/report.js?v=594dfaed",
+      "./src/visits.js": "./src/visits.js?v=594dfaed",
+      "./src/zip.js": "./src/zip.js?v=594dfaed"
     }
   }
   </script>
-  <script type="module" src="src/app.js?v=b8e061db"></script>
+  <script type="module" src="src/app.js?v=594dfaed"></script>
 </body>
 </html>

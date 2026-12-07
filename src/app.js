@@ -5,6 +5,7 @@ import { LANG, LANG_KEY, LOCALE, PAGE_EN, t } from "./i18n.js";
 import { csvText } from "./csv.js";
 import { drawCard } from "./card.js";
 import { reportHtml, shiftMonth } from "./report.js";
+import { countVisit } from "./visits.js";
 
 const SOURCES = {
   chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", mistral: "Mistral", copilot: "Copilot", claudecode: "Claude Code", cowork: "Claude Cowork",
@@ -1238,5 +1239,7 @@ render();
 window.EnergIAReady = true;
 // The import buttons are disabled in index.html: before this point, a click would have done nothing.
 for (const id of ["pick", "sample"]) $(id).disabled = false;
+// Online version only (see visits.js): the visit is counted, and the page says so.
+if (countVisit()) $("foot-visits").hidden = false;
 if ($("unsupported")) $("unsupported").hidden = true;
 startMenubar();
