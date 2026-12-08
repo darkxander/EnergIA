@@ -415,8 +415,6 @@ remains is mostly checking it in real conditions and making it known.
    - **real usage reports** from Anthropic and OpenAI: the APIs' answers and the consoles'
      `.csv` files. OpenAI's current activity file is the least certain;
    - **the team version** with real people, and printing the report as a PDF;
-   - **price updates**: the weekly task runs, but no price has changed since it was set
-     up, so its automatic publication has never been used;
    - the one-command install on a Mac where SwiftBar has never been launched;
    - an old browser.
 2. **Making EnergIA known.** The aim is to raise awareness of what AI usage amounts to;
@@ -434,10 +432,11 @@ Then, in no set order:
 - **Other sources**: other coding tools, depending on what their exports allow.
 
 Already done, for the record: the server-only mode, English (page, plugin, README,
-comments, commit messages, internal names), the choice of country, alert thresholds, the
-CSV and image exports, imports that add up, Gemini, Mistral and Copilot, the one-command
+comments, commit messages, internal names), the choice of country, alert thresholds and their
+coloured dot, the CSV and image exports, imports that add up, Gemini, Mistral and Copilot, the one-command
 install (macOS, Linux, Windows), the team version, the monthly report, reading usage
-reports (APIs and console files) and automatic price updates.
+reports (APIs and console files) and automatic price updates, which published their first
+change on their own on 7 December 2026.
 
 ## Supporting the project
 

@@ -437,8 +437,6 @@ reste, c'est surtout de le vérifier en conditions réelles et de le faire conna
    - **de vrais relevés d'usage** d'Anthropic et d'OpenAI : réponses des API et fichiers
      `.csv` des consoles. Le fichier d'activité actuel d'OpenAI est le plus incertain ;
    - **la version équipe** avec de vraies personnes, et l'impression du rapport en PDF ;
-   - **la mise à jour des prix** : la tâche hebdomadaire tourne, mais aucun prix n'a encore
-     changé depuis sa mise en place ; sa publication automatique n'a donc jamais servi ;
    - l'installation en une commande sur un Mac où SwiftBar n'a jamais été lancé ;
    - un navigateur ancien.
 2. **Faire connaître EnergIA.** Le but est de sensibiliser à ce que représente l'usage de
@@ -458,10 +456,10 @@ Puis, sans ordre arrêté :
 
 Déjà fait, pour mémoire : le mode « serveur seul », l'anglais (page, plugin, README,
 commentaires, messages de commit, noms internes du code), le choix du pays, les seuils
-d'alerte, les exports CSV et image, les imports qui se cumulent, Gemini, Mistral et Copilot,
+d'alerte et leur pastille de couleur, les exports CSV et image, les imports qui se cumulent, Gemini, Mistral et Copilot,
 l'installation en une commande (macOS, Linux, Windows), la version équipe, le rapport
 mensuel, la lecture des relevés d'usage (API et fichiers des consoles) et la mise à jour
-automatique des prix.
+automatique des prix, qui a publié son premier changement toute seule le 7 décembre 2026.
 
 ## Soutenir le projet
 
