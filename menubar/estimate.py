@@ -188,15 +188,34 @@ def eur(row, settings):
     return usd * settings["eurPerUsd"]
 
 
-def over_budget(rows, settings, today):
-    """True if one of the thresholds chosen in the page is exceeded: energy or cost,
-    for the day `today` (YYYY-MM-DD) or for its month."""
+NEAR_SHARE = 0.75  # from this share of a threshold, the level is "near" (same rule in src/model.js)
+
+
+def budget_level(rows, settings, today):
+    """Where the totals stand against the thresholds chosen in the page (energy or cost,
+    for the day `today`, YYYY-MM-DD, or for its month): None without any threshold,
+    otherwise "ok", "near" or "over". With several thresholds, the worst level wins."""
     month = [row for row in rows if row["day"][:7] == today[:7]]
     day = [row for row in month if row["day"] == today]
     checks = ((settings.get("dailyBudgetWh", 0), day, wh), (settings.get("monthlyBudgetKWh", 0) * 1000, month, wh),
               (settings.get("dailyBudgetEur", 0), day, eur), (settings.get("monthlyBudgetEur", 0), month, eur))
-    return any(budget > 0 and sum(measure(row, settings) for row in period) > budget
-               for budget, period, measure in checks)
+    worst = None
+    for budget, period, measure in checks:
+        if not budget > 0:
+            continue
+        total = sum(measure(row, settings) for row in period)
+        level = "over" if total > budget else "near" if total >= budget * NEAR_SHARE else "ok"
+        if worst is None or LEVELS.index(level) > LEVELS.index(worst):
+            worst = level
+    return worst
+
+
+LEVELS = ("ok", "near", "over")
+
+
+def over_budget(rows, settings, today):
+    """True if one of the thresholds chosen in the page is exceeded."""
+    return budget_level(rows, settings, today) == "over"
 
 
 def format_energy(value, lang="fr", compact=False):

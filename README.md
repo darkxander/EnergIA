@@ -39,7 +39,9 @@ consumption of their models. See [Limitations](#limitations).
 - The change from the previous period, on the energy and cost tiles, as soon as a period is
   chosen.
 - Optional alert thresholds, in energy or in euros, per day or per month: the page shows
-  where you stand and flags when one is exceeded.
+  where you stand with a dot (green, orange from three quarters of the threshold, red
+  above it). The colours only compare with your own threshold: EnergIA does not say what a
+  reasonable consumption is.
 - A CSV export of the period and service shown: one row per day, per service and per
   model, with tokens, energy, CO₂, water and cost. In English the file uses commas and a
   decimal point; in French, semicolons and a decimal comma, as a spreadsheet set to French
@@ -223,14 +225,14 @@ ln -s "$PWD/EnergIA.py" ~/.config/swiftbar/EnergIA.py
 Replace `~/.config/swiftbar` with your SwiftBar plugin folder if it is different. The title
 shows, for example, `⚡ 1.02 kWh` (`⚡ 1,02 kWh` in French); a click opens the dashboard. If
 you have set an alert threshold in the calculation assumptions (energy or cost, per day or
-per month), the lightning bolt becomes a red dot (`🔴 1.02 kWh`) as soon as one of them is
-exceeded. For this the plugin only counts what it measures, Claude Code and Cowork; the
+per month), a dot replaces the lightning bolt: green (`🟢 1.02 kWh`), orange from three quarters of
+a threshold (`🟠`), red as soon as one of them is exceeded (`🔴`). For this the plugin only counts what it measures, Claude Code and Cowork; the
 page also adds the imported exports.
 
 When the menu bar is crowded, macOS silently hides the items that no longer fit, especially
 on a screen with a notch. The "Compact title" checkbox, in the calculation assumptions of
-the plugin window, then shortens the title: no bolt, no spaces and fewer digits (`523Wh`, `1.3kWh`). Above the
-threshold, the text turns red. This is often enough to make it fit, with no guarantee. The
+the plugin window, then shortens the title: no bolt, no spaces and fewer digits (`523Wh`, `1.3kWh`). The text
+turns orange near the threshold, and red above it. This is often enough to make it fit, with no guarantee. The
 plugin uses the language shown in the page, and the language of macOS until the page has
 been opened.
 

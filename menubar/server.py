@@ -34,8 +34,11 @@ WIDTH, HEIGHT = 860, 680  # size of the window, in pixels
 TRAY_REFRESH = 2.0        # seconds between two updates of the Windows notification-area icon
 BEAT_TIMEOUT = 4.0        # no heartbeat for this long: window closed
 LABEL = "⚡"
-OVER_COLOR = "#ff453a"  # compact title above the threshold: red text, for lack of room for an icon
-OVER_LABEL = "🔴"  # replaces the lightning bolt when a threshold chosen in the page is exceeded
+# With a threshold chosen in the page, a dot replaces the lightning bolt: green below
+# three quarters of the threshold, orange up to it, red above.
+LEVEL_LABELS = {"ok": "🟢", "near": "🟠", "over": "🔴"}
+# Compact title: coloured text, for lack of room for a dot; below the threshold it stays plain.
+LEVEL_COLORS = {"near": "#ff9f0a", "over": "#ff453a"}
 MAX_BODY = 20_000
 MAX_EXPORT = 50_000_000  # a CSV export of several years stays well below
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -153,14 +156,14 @@ class Dashboard:
         today = self.today()
         rows = self.store.rows()
         total = sum(estimate.wh(row, settings) for row in rows if row["day"] == today)
-        label = OVER_LABEL if estimate.over_budget(rows, settings, today) else LABEL
+        level = estimate.budget_level(rows, settings, today)
         lang = estimate.lang_of(settings)
         if settings.get("compactTitle"):
-            # Chosen in the page: neither icon nor spaces, fewer digits. Above the
-            # threshold, the text turns red (SwiftBar parameter placed after the tab).
+            # Chosen in the page: neither icon nor spaces, fewer digits. Near the threshold
+            # the text turns orange, above it red (SwiftBar parameter placed after the tab).
             text = estimate.format_energy(total, lang, compact=True)
-            return f"{text}\tcolor={OVER_COLOR}" if label == OVER_LABEL else text
-        return f"{label} {estimate.format_energy(total, lang)}"
+            return f"{text}\tcolor={LEVEL_COLORS[level]}" if level in LEVEL_COLORS else text
+        return f"{LEVEL_LABELS.get(level, LABEL)} {estimate.format_energy(total, lang)}"
 
     def today_status(self):
         """For the Windows notification-area icon: the day's energy as text ("…" until

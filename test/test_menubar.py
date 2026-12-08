@@ -154,6 +154,11 @@ class EstimateTest(unittest.TestCase):
         over = lambda **budgets: estimate.over_budget(rows, {**settings, **budgets}, "2026-11-25")
         self.assertFalse(over())
         self.assertEqual((over(dailyBudgetWh=0.29), over(dailyBudgetWh=0.31)), (True, False))
+        level = lambda **budgets: estimate.budget_level(rows, {**settings, **budgets}, "2026-11-25")
+        self.assertIsNone(level())
+        # The day is at 0.3 Wh: over below that, near up to 0.4 (three quarters), fine beyond.
+        self.assertEqual([level(dailyBudgetWh=wh) for wh in (0.29, 0.31, 0.39, 0.41)], ["over", "near", "near", "ok"])
+        self.assertEqual(level(dailyBudgetWh=0.41, monthlyBudgetKWh=0.00059), "over")
         self.assertEqual((over(monthlyBudgetKWh=0.00059), over(monthlyBudgetKWh=0.00061)), (True, False))
         day_cost = estimate.eur(row, settings)
         self.assertEqual((over(dailyBudgetEur=day_cost * 0.9), over(dailyBudgetEur=day_cost * 1.1)), (True, False))
@@ -443,13 +448,16 @@ class ServerTest(unittest.TestCase):
                                 json.dumps({"tiers": {"standard": {"whOut": 6}}, "lang": "en"}).encode())
         self.assertEqual(status, 200)
         self.assertEqual(self.dash.title(), "⚡ 6.07 Wh")
-        # Energy threshold per day: the red dot replaces the lightning bolt when it is exceeded.
+        # Energy threshold per day: a dot replaces the lightning bolt, red when it is exceeded,
+        # orange from three quarters of it, green below; without a threshold, the bolt stays.
         post = lambda saved: self.get("/api/settings", {**api, "Content-Type": "application/json"},
                                       json.dumps(saved).encode())[0]
         self.assertEqual(post({"dailyBudgetWh": 0.5}), 200)
         self.assertEqual(self.dash.title(), "🔴 0,61 Wh")
+        self.assertEqual(post({"dailyBudgetWh": 0.7}), 200)
+        self.assertEqual(self.dash.title(), "🟠 0,61 Wh")
         self.assertEqual(post({"dailyBudgetWh": 5}), 200)
-        self.assertEqual(self.dash.title(), "⚡ 0,61 Wh")
+        self.assertEqual(self.dash.title(), "🟢 0,61 Wh")
         self.assertEqual(post({"dailyBudgetWh": 0}), 200)   # 0: no threshold
         self.assertEqual(self.dash.title(), "⚡ 0,61 Wh")
         # The other thresholds: energy per month (in kWh), cost per day and per month (in euros).
@@ -458,14 +466,21 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(post({key: low}), 200)
             self.assertEqual(self.dash.title(), "🔴 0,61 Wh", key)
             self.assertEqual(post({key: high}), 200)
-            self.assertEqual(self.dash.title(), "⚡ 0,61 Wh", key)
+            self.assertEqual(self.dash.title(), "🟢 0,61 Wh", key)
+        # Several thresholds: the worst level wins.
+        self.assertEqual(post({"dailyBudgetWh": 0.7, "monthlyBudgetKWh": 5}), 200)
+        self.assertEqual(self.dash.title(), "🟠 0,61 Wh")
         # Compact title: neither icon nor spaces; the page then reads it back from the plugin.
         self.assertEqual(post({"compactTitle": 1, "tiers": {"standard": {"whOut": 600}}}), 200)
         self.assertEqual(self.dash.title(), "607Wh")
         self.assertEqual(json.loads(self.get("/api/beat", api)[2])["compactTitle"], 1)
+        # Compact title: plain below the threshold, orange near it, red above. The colour
+        # follows the title after a tab, and becomes a parameter of the line sent to SwiftBar.
+        self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": 5000, "tiers": {"standard": {"whOut": 600}}}), 200)
+        self.assertEqual(self.dash.title(), "607Wh")
+        self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": 700, "tiers": {"standard": {"whOut": 600}}}), 200)
+        self.assertEqual(self.dash.title(), "607Wh\tcolor=#ff9f0a")
         self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": 1, "tiers": {"standard": {"whOut": 600}}}), 200)
-        # Above the threshold, the compact title turns red: the colour follows the title
-        # after a tab, and becomes a parameter of the line sent to SwiftBar.
         self.assertEqual(self.dash.title(), "607Wh\tcolor=#ff453a")
         import io
         out = io.StringIO()

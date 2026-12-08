@@ -19,6 +19,8 @@
   --series-8: #8c7a5b;
   --series-9: #c2410c;
   --critical: #d03b3b;
+  --warning: #d98a00;
+  --ok: #1baf7a;
 }
 @media (prefers-color-scheme: dark) {
   .viz-root {
@@ -42,6 +44,8 @@
     --series-8: #a8946f;
     --series-9: #f0703a;
     --critical: #e66767;
+    --warning: #e0a030;
+    --ok: #2cc08a;
   }
 }
 
@@ -114,7 +118,10 @@ details ul { padding-left: 20px; }
 .team-form input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); min-width: 220px; }
 .budget { margin: 12px 0 0; font-size: 13px; color: var(--text-secondary); }
 .budget span { display: block; }
-.budget .over { color: var(--critical); font-weight: 600; }
+.budget .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--ok); }
+.budget .level-near .dot { background: var(--warning); }
+.budget .level-over .dot { background: var(--critical); }
+.budget .level-over { color: var(--critical); font-weight: 600; }
 .tile .change { font-size: 13px; margin: 2px 0 0; color: var(--text-secondary); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
 .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }

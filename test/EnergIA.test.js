@@ -278,6 +278,22 @@ test("alert thresholds: disabled by default", async () => {
   }
 });
 
+test("alert thresholds: green, orange from three quarters, red above", async () => {
+  const { budgetLevel, NEAR_SHARE } = await import("../src/model.js");
+  const { TEXTS } = await import("../src/i18n.js");
+  assert.equal(NEAR_SHARE, 0.75);
+  assert.equal(budgetLevel(10, 0), null);          // no threshold: no colour
+  assert.equal(budgetLevel(0, 100), "ok");
+  assert.equal(budgetLevel(74.9, 100), "ok");
+  assert.equal(budgetLevel(75, 100), "near");
+  assert.equal(budgetLevel(100, 100), "near");     // reached is not exceeded
+  assert.equal(budgetLevel(100.1, 100), "over");
+  // Each level has its words, for those who do not see the colour.
+  for (const lang of ["fr", "en"]) for (const period of ["day", "month"]) for (const level of ["under", "near", "over"]) {
+    assert.ok(TEXTS[lang][`budget.${period}.${level}`], `${lang} ${period} ${level}`);
+  }
+});
+
 // Same rows and same results as in test/test_menubar.py: the plugin redoes this calculation.
 test("cost: same figures as the plugin", async () => {
   const { DEFAULT_SETTINGS, rowMetrics } = await import("../src/model.js");

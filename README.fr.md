@@ -35,7 +35,9 @@ publient pas la consommation réelle de leurs modèles. Voir [Limites](#limites)
 - L'écart avec la période précédente, sur les tuiles d'énergie et de coût, dès qu'une
   période est choisie.
 - Des seuils d'alerte facultatifs, en énergie ou en euros, par jour ou par mois : la page
-  indique où vous en êtes, et signale un dépassement.
+  indique où vous en êtes par une pastille (verte, orange à partir des trois quarts du
+  seuil, rouge au-delà). Les couleurs ne comparent qu'à votre propre seuil : EnergIA ne dit
+  pas ce qu'est une consommation raisonnable.
 - Un export en CSV de la période et du service affichés : une ligne par jour, par service
   et par modèle, avec les tokens, l'énergie, le CO₂, l'eau et le coût. En français, le
   fichier utilise le point-virgule et la virgule décimale, comme l'attend un tableur réglé
@@ -232,14 +234,14 @@ ln -s "$PWD/EnergIA.py" ~/.config/swiftbar/EnergIA.py
 Remplacez `~/.config/swiftbar` par votre dossier de plugins SwiftBar s'il est différent.
 Le titre affiche par exemple `⚡ 1,02 kWh` (`⚡ 1.02 kWh` en anglais) ; un clic ouvre le
 tableau de bord. Si vous avez fixé un seuil d'alerte dans les hypothèses de calcul
-(énergie ou coût, par jour ou par mois), l'éclair devient un point rouge (`🔴 1,02 kWh`)
-dès que l'un d'eux est dépassé. Le plugin ne compte pour cela que ce qu'il mesure, Claude
+(énergie ou coût, par jour ou par mois), une pastille remplace l'éclair : verte (`🟢 1,02 kWh`), orange à partir des trois quarts
+d'un seuil (`🟠`), rouge dès que l'un d'eux est dépassé (`🔴`). Le plugin ne compte pour cela que ce qu'il mesure, Claude
 Code et Cowork ; la page, elle, ajoute les exports importés.
 
 Si la barre de menus est chargée, macOS masque sans prévenir les éléments qui ne tiennent
 plus, surtout sur un écran à encoche. La case « Titre compact », dans les hypothèses de
 calcul de la fenêtre du plugin, raccourcit alors le titre : sans éclair ni espaces, et avec moins de chiffres (`523Wh`,
-`1,3kWh`). Au-dessus du seuil, le texte passe en rouge. Cela suffit souvent à le faire
+`1,3kWh`). Le texte passe à l'orange à l'approche du seuil, et au rouge au-dessus. Cela suffit souvent à le faire
 tenir, sans garantie. Le plugin reprend la langue affichée dans la page, et celle de macOS tant
 que la page n'a pas été ouverte.
 

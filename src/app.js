@@ -1,6 +1,6 @@
 import { listZipEntries, readZipEntryText } from "./zip.js";
 import { combine, parseFileText, rowsOf, teamFile } from "./parsers.js";
-import { CARBON, DEFAULT_SETTINGS, EQUIVALENTS, PRICE_SOURCE, classifyModel, priceFor, rowMetrics, summarize, subscriptionCost } from "./model.js";
+import { CARBON, DEFAULT_SETTINGS, EQUIVALENTS, PRICE_SOURCE, budgetLevel, classifyModel, priceFor, rowMetrics, summarize, subscriptionCost } from "./model.js";
 import { LANG, LANG_KEY, LOCALE, PAGE_EN, t } from "./i18n.js";
 import { csvText } from "./csv.js";
 import { drawCard } from "./card.js";
@@ -476,14 +476,16 @@ function renderBudget() {
     if (!(budget > 0)) continue;
     totals[period] ??= summarize(rowsBetween(period === "day" ? today : `${today.slice(0, 8)}01`, "", true), state.settings);
     const value = valueOf(totals[period]);
-    const over = value > budget;
+    const level = budgetLevel(value, budget);
     // A non-zero share that would round to 0%: "less than 1%".
     const share = value > 0 && value / budget < 0.005
       ? t("budget.lessThan", { percent: percent.format(0.01) })
       : percent.format(value / budget);
-    lines.push(el("span", { class: over ? "over" : "" }, t(`budget.${period}.${over ? "over" : "under"}`, {
-      value: fmt(metric, value), budget: fmt(metric, budget), percent: share,
-    })));
+    // A coloured dot, and words that say the same for those who do not see the colour.
+    lines.push(el("span", { class: `level-${level}` }, el("span", { class: "dot", "aria-hidden": "true" }),
+      t(`budget.${period}.${level === "ok" ? "under" : level}`, {
+        value: fmt(metric, value), budget: fmt(metric, budget), percent: share,
+      })));
   }
   box.hidden = !lines.length;
   box.replaceChildren(...lines);

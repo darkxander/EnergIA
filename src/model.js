@@ -112,3 +112,14 @@ export const EQUIVALENTS = {
   glassL: 0.25,
   showerL: 60,
 };
+
+// Where a total stands against an alert threshold chosen by the user: "ok" (green),
+// "near" (orange, from NEAR_SHARE of the threshold) or "over" (red); null without a
+// threshold. The colours only compare with the user's own threshold: nothing here says
+// what a reasonable consumption is. Same rule in menubar/estimate.py.
+export const NEAR_SHARE = 0.75;
+export function budgetLevel(value, budget) {
+  if (!(budget > 0)) return null;
+  if (value > budget) return "over";
+  return value >= budget * NEAR_SHARE ? "near" : "ok";
+}
