@@ -37,8 +37,6 @@ LABEL = "⚡"
 # With a threshold chosen in the page, a dot replaces the lightning bolt: green below
 # three quarters of the threshold, orange up to it, red above.
 LEVEL_LABELS = {"ok": "🟢", "near": "🟠", "over": "🔴"}
-# Compact title: coloured text, for lack of room for a dot; below the threshold it stays plain.
-LEVEL_COLORS = {"near": "#ff9f0a", "over": "#ff453a"}
 MAX_BODY = 20_000
 MAX_EXPORT = 50_000_000  # a CSV export of several years stays well below
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -159,10 +157,9 @@ class Dashboard:
         level = estimate.budget_level(rows, settings, today)
         lang = estimate.lang_of(settings)
         if settings.get("compactTitle"):
-            # Chosen in the page: neither icon nor spaces, fewer digits. Near the threshold
-            # the text turns orange, above it red (SwiftBar parameter placed after the tab).
-            text = estimate.format_energy(total, lang, compact=True)
-            return f"{text}\tcolor={LEVEL_COLORS[level]}" if level in LEVEL_COLORS else text
+            # Chosen in the page: no lightning bolt, no spaces, fewer digits. With a
+            # threshold, the dot stays, stuck to the figure: it is what the threshold is for.
+            return LEVEL_LABELS.get(level, "") + estimate.format_energy(total, lang, compact=True)
         return f"{LEVEL_LABELS.get(level, LABEL)} {estimate.format_energy(total, lang)}"
 
     def today_status(self):
@@ -358,12 +355,10 @@ def serve(dash, port=PORT):
 
 
 def emit(title, port=PORT, out=None):
-    """Sends the title to SwiftBar. A title can carry, after a tab, additional
-    SwiftBar parameters (the colour of the text)."""
-    text, _, extra = title.partition("\t")
+    """Sends the title to SwiftBar."""
     print("~~~", file=out, flush=True)
-    print(f"{text} | href=http://127.0.0.1:{port}/ webview=true "
-          f"webvieww={WIDTH} webviewh={HEIGHT}{' ' + extra if extra else ''}", file=out, flush=True)
+    print(f"{title} | href=http://127.0.0.1:{port}/ webview=true "
+          f"webvieww={WIDTH} webviewh={HEIGHT}", file=out, flush=True)
 
 
 def windows_tray(lang, on_open):

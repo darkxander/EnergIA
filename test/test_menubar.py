@@ -474,19 +474,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(post({"compactTitle": 1, "tiers": {"standard": {"whOut": 600}}}), 200)
         self.assertEqual(self.dash.title(), "607Wh")
         self.assertEqual(json.loads(self.get("/api/beat", api)[2])["compactTitle"], 1)
-        # Compact title: plain below the threshold, orange near it, red above. The colour
-        # follows the title after a tab, and becomes a parameter of the line sent to SwiftBar.
-        self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": 5000, "tiers": {"standard": {"whOut": 600}}}), 200)
-        self.assertEqual(self.dash.title(), "607Wh")
-        self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": 700, "tiers": {"standard": {"whOut": 600}}}), 200)
-        self.assertEqual(self.dash.title(), "607Wh\tcolor=#ff9f0a")
-        self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": 1, "tiers": {"standard": {"whOut": 600}}}), 200)
-        self.assertEqual(self.dash.title(), "607Wh\tcolor=#ff453a")
+        # Compact title with a threshold: the dot stays, stuck to the figure.
+        for threshold, dot in [(5000, "🟢"), (700, "🟠"), (1, "🔴")]:
+            self.assertEqual(post({"compactTitle": 1, "dailyBudgetWh": threshold, "tiers": {"standard": {"whOut": 600}}}), 200)
+            self.assertEqual(self.dash.title(), f"{dot}607Wh")
         import io
         out = io.StringIO()
         server.emit(self.dash.title(), out=out)
         self.assertEqual(out.getvalue().splitlines()[1],
-                         "607Wh | href=http://127.0.0.1:18791/ webview=true webvieww=860 webviewh=680 color=#ff453a")
+                         "🔴607Wh | href=http://127.0.0.1:18791/ webview=true webvieww=860 webviewh=680")
         out = io.StringIO()
         server.emit("⚡ 607 Wh", out=out)
         self.assertEqual(out.getvalue().splitlines()[1],

@@ -231,8 +231,9 @@ page also adds the imported exports.
 
 When the menu bar is crowded, macOS silently hides the items that no longer fit, especially
 on a screen with a notch. The "Compact title" checkbox, in the calculation assumptions of
-the plugin window, then shortens the title: no bolt, no spaces and fewer digits (`523Wh`, `1.3kWh`). The text
-turns orange near the threshold, and red above it. This is often enough to make it fit, with no guarantee. The
+the plugin window, then shortens the title: no bolt, no spaces and fewer digits (`523Wh`, `1.3kWh`). This is
+often enough to make it fit, with no guarantee. With a threshold, the dot stays, stuck to
+the figure (`🟢523Wh`). The
 plugin uses the language shown in the page, and the language of macOS until the page has
 been opened.
 
