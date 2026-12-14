@@ -1,6 +1,6 @@
 {
   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "checked": "2026-12-07",
+  "checked": "2026-12-14",
   "feed": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
   "unit": "USD par million de tokens, tarif standard des API (contexte court pour OpenAI)",
   "webSearchUsdPer1000": 10,
@@ -80,7 +80,8 @@
     "gpt-6-rosalind": { "in": 10, "out": 50, "read": 1 },
     "gpt-6-cyber": { "in": 20, "out": 100, "read": 2 },
     "gpt-6-astra-law": { "in": 10, "out": 50, "read": 1 },
-    "gpt-6-2-astra-law": { "in": 8, "out": 40, "read": 0.4 }
+    "gpt-6-2-astra-law": { "in": 8, "out": 40, "read": 0.4 },
+    "gpt-6-3-astra": { "in": 8, "out": 40, "read": 0.4 }
   },
   "openaiSource": "https://developers.openai.com/api/docs/pricing",
   "aliases": {
